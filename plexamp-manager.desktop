@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Plexamp Music Toolkit
+GenericName=Music Library Manager
+Comment=Manage duplicates, fix FLAC genres, audit track numbers, and sync with Plex
+Exec=/opt/plexamp-toolbox/launch.sh
+Icon=/opt/plexamp-toolbox/assets/icon.svg
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+Keywords=plex;plexamp;music;flac;audio;tags;duplicates;
+StartupNotify=true

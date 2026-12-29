@@ -1,0 +1,16 @@
+services:
+  plexamp-toolbox:
+    image: ghcr.io/wolf39us/plexamp_tools:latest
+    ports:
+      - "8484:8484"
+    environment:
+      PLEXAMP_DATA_DIR: /data
+      PLEXAMP_MUSIC_DIR: /library/music
+      PLEXAMP_HOST: 0.0.0.0
+    volumes:
+      - toolbox-data:/data
+      - "${LIBRARY_DIR:-./library}:/library:rw"
+    restart: unless-stopped
+
+volumes:
+  toolbox-data:

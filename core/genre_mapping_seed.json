@@ -1,0 +1,4095 @@
+{
+  "version": 1,
+  "taxonomy": [
+    {
+      "primary": "Alternative",
+      "subgenres": []
+    },
+    {
+      "primary": "Blues",
+      "subgenres": [
+        "British Blues",
+        "British Rhythm & Blues",
+        "Country Blues",
+        "Electric Blues",
+        "Electric Texas Blues",
+        "Jump Blues",
+        "Piano Blues",
+        "Punk Blues"
+      ]
+    },
+    {
+      "primary": "Cabaret",
+      "subgenres": [
+        "Dark Cabaret"
+      ]
+    },
+    {
+      "primary": "Children's Music",
+      "subgenres": []
+    },
+    {
+      "primary": "Classical",
+      "subgenres": [
+        "Baroque",
+        "Baroque Pop",
+        "Chamber Pop",
+        "Cinematic Classical",
+        "Classical Crossover",
+        "Modern Classical",
+        "Rock Opera"
+      ]
+    },
+    {
+      "primary": "Comedy",
+      "subgenres": []
+    },
+    {
+      "primary": "Country",
+      "subgenres": [
+        "Alternative Country",
+        "Americana",
+        "Bluegrass",
+        "Bro-Country",
+        "Classic Country",
+        "Contemporary Country",
+        "Country Gospel",
+        "Country Pop",
+        "Country Soul",
+        "Honky Tonk",
+        "Neo-Traditional Country",
+        "Red Dirt",
+        "Sertanejo",
+        "Sertanejo Romântico",
+        "Traditional Country",
+        "Western"
+      ]
+    },
+    {
+      "primary": "Easy Listening",
+      "subgenres": [
+        "Cabaret",
+        "Lounge"
+      ]
+    },
+    {
+      "primary": "Electronic",
+      "subgenres": [
+        "Acid House",
+        "Acid Techno",
+        "Alternative Dance",
+        "Ambient",
+        "Ambient Techno",
+        "Ambient Trance",
+        "Bass",
+        "Bass House",
+        "Bassline",
+        "Beat Music",
+        "Big Beat",
+        "Big Room",
+        "Big Room Trance",
+        "Bit Music",
+        "Breakbeat",
+        "Breakcore",
+        "Breaks",
+        "Broken Beat",
+        "Brostep",
+        "Bubblegum Dance",
+        "Chicago House",
+        "Chill",
+        "Chillstep",
+        "Chillwave",
+        "Chiptune",
+        "Club",
+        "Complextro",
+        "Cyberpunk",
+        "Dance",
+        "Dancefloor Drum and Bass",
+        "Dark Ambient",
+        "Dark Electronic",
+        "Dark Techno",
+        "Darksynth",
+        "Deep House",
+        "Digicore",
+        "Disco",
+        "Donk",
+        "Downtempo",
+        "Dream Trance",
+        "Dreamwave",
+        "Drum and Bass",
+        "Drumstep",
+        "Dubstep",
+        "Dutch House",
+        "EBM",
+        "EDM",
+        "Electro",
+        "Electro Hop",
+        "Electro House",
+        "Electro Swing",
+        "Electro-Disco",
+        "Electro-Industrial",
+        "Euphoric Hardstyle",
+        "Euro House",
+        "Euro-Disco",
+        "Euro-Trance",
+        "Eurobeat",
+        "Eurodance",
+        "Experimental",
+        "Festival Progressive House",
+        "Fidget House",
+        "Freestyle",
+        "Frenchcore",
+        "Future Bass",
+        "Future Garage",
+        "Future House",
+        "G-House",
+        "Garage House",
+        "Glitch",
+        "Glitch Hop",
+        "Goa Trance",
+        "Halftime",
+        "Hands Up",
+        "Happy Hard Dance",
+        "Happy Hardcore",
+        "Hard House",
+        "Hard Techno",
+        "Hard Trance",
+        "Hardcore",
+        "Hardcore Techno",
+        "Hardstyle",
+        "Hi-NRG",
+        "Hip House",
+        "House",
+        "Hybrid",
+        "IDM",
+        "Indietronica",
+        "Industrial",
+        "Italo House",
+        "Italo-Disco",
+        "Jersey Club",
+        "Jump",
+        "Jumpstyle",
+        "Jungle",
+        "Leftfield",
+        "Mainstage",
+        "Melodic",
+        "Melodic Bass",
+        "Melodic Dubstep",
+        "Melodic EDM",
+        "Melodic Hardcore",
+        "Melodic House",
+        "Melodic Trance",
+        "Memetechno",
+        "Midtempo Bass",
+        "Moombahcore",
+        "Moombahton",
+        "Ncs-Style",
+        "Neo-Trance",
+        "New Rave",
+        "Nu Disco",
+        "Outrun",
+        "Peak Time Techno",
+        "Progressive House",
+        "Progressive Psytrance",
+        "Progressive Trance",
+        "Psytrance",
+        "Rave",
+        "Sampledelia",
+        "Synthwave",
+        "Tech House",
+        "Tech Trance",
+        "Techno",
+        "Trance",
+        "Trancestep",
+        "Trip-Hop",
+        "Tropical House",
+        "UK Garage",
+        "UK Hardcore",
+        "Vocal House",
+        "Vocal Trance",
+        "Wonky"
+      ]
+    },
+    {
+      "primary": "Experimental",
+      "subgenres": []
+    },
+    {
+      "primary": "Folk",
+      "subgenres": [
+        "Acoustic",
+        "Alternative Folk",
+        "Anti-Folk",
+        "Contemporary Folk",
+        "Folk Pop",
+        "Folk Punk",
+        "Folktronica",
+        "Indie Folk",
+        "Irish Folk",
+        "Medieval",
+        "Polka",
+        "Psychedelic Folk",
+        "Singer-Songwriter"
+      ]
+    },
+    {
+      "primary": "Funk",
+      "subgenres": [
+        "Boogie",
+        "Funktronica",
+        "Funky House",
+        "G-Funk",
+        "Liquid Funk",
+        "Synth Funk"
+      ]
+    },
+    {
+      "primary": "Gospel",
+      "subgenres": [
+        "Christian",
+        "Christian Rock",
+        "Contemporary Christian",
+        "Contemporary Gospel",
+        "Southern Gospel"
+      ]
+    },
+    {
+      "primary": "Hip Hop",
+      "subgenres": [
+        "Rap"
+      ]
+    },
+    {
+      "primary": "Holiday",
+      "subgenres": [
+        "Christmas Music"
+      ]
+    },
+    {
+      "primary": "Jazz",
+      "subgenres": [
+        "Acid Jazz",
+        "Afro-Cuban Jazz",
+        "Chicago Bop",
+        "Contemporary Jazz",
+        "Gypsy Jazz",
+        "Jazz Fusion",
+        "Jazz Pop",
+        "Jazz Rock",
+        "Latin Jazz",
+        "Nu Jazz",
+        "Ragtime",
+        "Swing",
+        "Vocal Jazz"
+      ]
+    },
+    {
+      "primary": "Latin",
+      "subgenres": [
+        "Bachata",
+        "Bolero",
+        "Bossa Nova",
+        "Calypso",
+        "Canción Melódica",
+        "Cumbia",
+        "Cumbia Mexicana",
+        "Descarga",
+        "Forró",
+        "Latin Ballad",
+        "Latin Pop",
+        "Mambo",
+        "Mambo Urbano",
+        "Mariachi",
+        "Merengue",
+        "Pachanga",
+        "Punta",
+        "Ranchera",
+        "Reggaeton",
+        "Salsa",
+        "Soca",
+        "Tejano",
+        "Tex-Mex",
+        "Traditional Mexicano",
+        "Tropical",
+        "Tropipop",
+        "Vallenato"
+      ]
+    },
+    {
+      "primary": "Metal",
+      "subgenres": [
+        "Alternative Metal",
+        "Avant-Garde Metal",
+        "Black Metal",
+        "Christian Metal",
+        "Crossover Thrash",
+        "Death Metal",
+        "Doom Metal",
+        "Folk Metal",
+        "Funk Metal",
+        "Glam Metal",
+        "Gothic Metal",
+        "Groove Metal",
+        "Heavy Metal",
+        "Industrial Metal",
+        "Melodic Death Metal",
+        "Melodic Metalcore",
+        "Metalcore",
+        "Neoclassical Metal",
+        "Nu Metal",
+        "NWOBHM",
+        "Pagan Black Metal",
+        "Pop Metal",
+        "Post-Metal",
+        "Power Metal",
+        "Progressive Metal",
+        "Rap Metal",
+        "Sludge Metal",
+        "Speed Metal",
+        "Symphonic Metal",
+        "Technical Thrash Metal",
+        "Thrash Metal",
+        "Viking Metal"
+      ]
+    },
+    {
+      "primary": "New Age",
+      "subgenres": []
+    },
+    {
+      "primary": "Other",
+      "subgenres": [
+        "Instrumental",
+        "Non-Music"
+      ]
+    },
+    {
+      "primary": "Pop",
+      "subgenres": [
+        "Adult Contemporary",
+        "Alternative Pop",
+        "Ambient Pop",
+        "AOR",
+        "Art Pop",
+        "Ballad",
+        "Bedroom Pop",
+        "Brill Building",
+        "Bubblegum Pop",
+        "Colombian Pop",
+        "Dance-Pop",
+        "Dark Pop",
+        "Doo-Wop",
+        "Dream Pop",
+        "Electropop",
+        "Europop",
+        "Futurepop",
+        "Hyperpop",
+        "Hyperpop-Adjacent",
+        "Idol Kayō",
+        "Idol Pop",
+        "Indie Pop",
+        "J-Pop",
+        "Jangle Pop",
+        "K-Pop",
+        "Power Pop",
+        "Progressive Pop",
+        "Psychedelic Pop",
+        "Schlager",
+        "Sophisti-Pop",
+        "Sunshine Pop",
+        "Synth-Pop",
+        "Teen Pop",
+        "Traditional Pop"
+      ]
+    },
+    {
+      "primary": "Punk",
+      "subgenres": [
+        "Alternative Punk",
+        "Anarcho-Punk",
+        "Art Punk",
+        "Celtic Punk",
+        "Cowpunk",
+        "Dance-Punk",
+        "Emo",
+        "Emo Pop",
+        "Glam Punk",
+        "Hardcore Punk",
+        "Oi",
+        "Pop Punk",
+        "Post-Hardcore",
+        "Post-Punk",
+        "Screamo",
+        "Ska Punk",
+        "Skacore",
+        "Skate Punk"
+      ]
+    },
+    {
+      "primary": "R&B",
+      "subgenres": [
+        "Alternative R&B",
+        "Blue-Eyed Soul",
+        "Contemporary R&B",
+        "Deep Soul",
+        "Minneapolis Sound",
+        "Motown",
+        "Neo-Soul",
+        "New Jack Swing",
+        "Philly Soul",
+        "Pop Soul",
+        "Psychedelic Soul",
+        "Quiet Storm",
+        "Smooth Soul",
+        "Soul"
+      ]
+    },
+    {
+      "primary": "Reggae",
+      "subgenres": [
+        "2 Tone",
+        "Dancehall",
+        "Deejay",
+        "Dub",
+        "Lovers Rock",
+        "Ragga",
+        "Reggae-Pop",
+        "Rocksteady",
+        "Roots Reggae",
+        "Ska"
+      ]
+    },
+    {
+      "primary": "Rock",
+      "subgenres": [
+        "Acid Rock",
+        "Acoustic Rock",
+        "Alternative Rock",
+        "Arena Rock",
+        "Art Rock",
+        "Blues Rock",
+        "Boogie Rock",
+        "British Folk Rock",
+        "Britpop",
+        "Celtic Rock",
+        "Classic Rock",
+        "Coldwave",
+        "Comedy Rock",
+        "Country Rock",
+        "Dance-Rock",
+        "Dark Wave",
+        "Electronic Rock",
+        "Ethereal Wave",
+        "Experimental Rock",
+        "Folk Rock",
+        "Freakbeat",
+        "Funk Rock",
+        "Garage Rock",
+        "Geek Rock",
+        "Glam",
+        "Gothic",
+        "Grunge",
+        "Hard Rock",
+        "Heartland Rock",
+        "Heavy Psych",
+        "Indie Rock",
+        "Industrial Rock",
+        "Instrumental Rock",
+        "J-Rock",
+        "Jam Band",
+        "Latin Rock",
+        "Madchester",
+        "Mainstream Rock",
+        "Math Rock",
+        "Mod",
+        "Neo-Psychedelia",
+        "New Romantic",
+        "New Wave",
+        "Noise Rock",
+        "Occult Rock",
+        "Paisley Underground",
+        "Piano Rock",
+        "Pigfuck",
+        "Pop Rock",
+        "Post-Britpop",
+        "Post-Grunge",
+        "Post-Rock",
+        "Progressive",
+        "Psychedelic",
+        "Rap Rock",
+        "Reggae Rock",
+        "Rock and Roll",
+        "Rockabilly",
+        "Roots Rock",
+        "Sleaze Rock",
+        "Soft Rock",
+        "Southern Rock",
+        "Space Rock",
+        "Stoner Rock",
+        "Surf Rock",
+        "Swamp Rock",
+        "Symphonic Prog",
+        "Symphonic Rock",
+        "Tropical Rock"
+      ]
+    },
+    {
+      "primary": "Soundtrack",
+      "subgenres": [
+        "Music Hall",
+        "Musical",
+        "Production Music"
+      ]
+    },
+    {
+      "primary": "Spoken Word",
+      "subgenres": []
+    },
+    {
+      "primary": "World",
+      "subgenres": [
+        "Afrobeat",
+        "Afrobeats",
+        "Worldbeat"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "source": "& Country",
+      "targets": [
+        "Country"
+      ]
+    },
+    {
+      "source": "2 Tone",
+      "targets": [
+        "Reggae",
+        "2 Tone"
+      ]
+    },
+    {
+      "source": "Abstract Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Acid House",
+      "targets": [
+        "Electronic",
+        "Acid House"
+      ]
+    },
+    {
+      "source": "Acid Jazz",
+      "targets": [
+        "Jazz",
+        "Acid Jazz"
+      ]
+    },
+    {
+      "source": "Acid Rock",
+      "targets": [
+        "Rock",
+        "Acid Rock"
+      ]
+    },
+    {
+      "source": "Acid Techno",
+      "targets": [
+        "Electronic",
+        "Acid Techno"
+      ]
+    },
+    {
+      "source": "Acoustic",
+      "targets": [
+        "Folk",
+        "Acoustic"
+      ]
+    },
+    {
+      "source": "Acoustic Rock",
+      "targets": [
+        "Rock",
+        "Acoustic Rock"
+      ]
+    },
+    {
+      "source": "Adult Contemporary",
+      "targets": [
+        "Pop",
+        "Adult Contemporary"
+      ]
+    },
+    {
+      "source": "Afro-cuban jazz",
+      "targets": [
+        "Jazz",
+        "Afro-Cuban Jazz"
+      ]
+    },
+    {
+      "source": "Afrobeat",
+      "targets": [
+        "World",
+        "Afrobeat"
+      ]
+    },
+    {
+      "source": "Afrobeats",
+      "targets": [
+        "World",
+        "Afrobeats"
+      ]
+    },
+    {
+      "source": "Alternative",
+      "targets": [
+        "Rock",
+        "Alternative Rock"
+      ]
+    },
+    {
+      "source": "Alternative country",
+      "targets": [
+        "Country",
+        "Alternative Country"
+      ]
+    },
+    {
+      "source": "Alternative Dance",
+      "targets": [
+        "Electronic",
+        "Alternative Dance"
+      ]
+    },
+    {
+      "source": "Alternative folk",
+      "targets": [
+        "Folk",
+        "Alternative Folk"
+      ]
+    },
+    {
+      "source": "Alternative Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Alternative Metal",
+      "targets": [
+        "Metal",
+        "Alternative Metal"
+      ]
+    },
+    {
+      "source": "Alternative Pop",
+      "targets": [
+        "Pop",
+        "Alternative Pop"
+      ]
+    },
+    {
+      "source": "Alternative Punk",
+      "targets": [
+        "Punk",
+        "Alternative Punk"
+      ]
+    },
+    {
+      "source": "Alternative R&B",
+      "targets": [
+        "R&B",
+        "Alternative R&B"
+      ]
+    },
+    {
+      "source": "Alternative Rock",
+      "targets": [
+        "Rock",
+        "Alternative Rock"
+      ]
+    },
+    {
+      "source": "Ambient",
+      "targets": [
+        "Electronic",
+        "Ambient"
+      ]
+    },
+    {
+      "source": "ambient pop",
+      "targets": [
+        "Pop",
+        "Ambient Pop"
+      ]
+    },
+    {
+      "source": "Ambient Techno",
+      "targets": [
+        "Electronic",
+        "Ambient Techno"
+      ]
+    },
+    {
+      "source": "Ambient trance",
+      "targets": [
+        "Electronic",
+        "Ambient Trance"
+      ]
+    },
+    {
+      "source": "Americana",
+      "targets": [
+        "Country",
+        "Americana"
+      ]
+    },
+    {
+      "source": "Anarcho-Punk",
+      "targets": [
+        "Punk",
+        "Anarcho-Punk"
+      ]
+    },
+    {
+      "source": "Anti-folk",
+      "targets": [
+        "Folk",
+        "Anti-Folk"
+      ]
+    },
+    {
+      "source": "Aor",
+      "targets": [
+        "Pop",
+        "AOR"
+      ]
+    },
+    {
+      "source": "Arena Rock",
+      "targets": [
+        "Rock",
+        "Arena Rock"
+      ]
+    },
+    {
+      "source": "Art Pop",
+      "targets": [
+        "Pop",
+        "Art Pop"
+      ]
+    },
+    {
+      "source": "Art Punk",
+      "targets": [
+        "Punk",
+        "Art Punk"
+      ]
+    },
+    {
+      "source": "Art Rock",
+      "targets": [
+        "Rock",
+        "Art Rock"
+      ]
+    },
+    {
+      "source": "Avant-Garde Metal",
+      "targets": [
+        "Metal",
+        "Avant-Garde Metal"
+      ]
+    },
+    {
+      "source": "Bachata",
+      "targets": [
+        "Latin",
+        "Bachata"
+      ]
+    },
+    {
+      "source": "Ballad",
+      "targets": [
+        "Pop",
+        "Ballad"
+      ]
+    },
+    {
+      "source": "baroque",
+      "targets": [
+        "Classical",
+        "Baroque"
+      ]
+    },
+    {
+      "source": "Baroque Pop",
+      "targets": [
+        "Classical",
+        "Baroque Pop"
+      ]
+    },
+    {
+      "source": "Bass",
+      "targets": [
+        "Electronic",
+        "Bass"
+      ]
+    },
+    {
+      "source": "Bass House",
+      "targets": [
+        "Electronic",
+        "Bass House"
+      ]
+    },
+    {
+      "source": "Bassline",
+      "targets": [
+        "Electronic",
+        "Bassline"
+      ]
+    },
+    {
+      "source": "Beat Music",
+      "targets": [
+        "Electronic",
+        "Beat Music"
+      ]
+    },
+    {
+      "source": "Bedroom Pop",
+      "targets": [
+        "Pop",
+        "Bedroom Pop"
+      ]
+    },
+    {
+      "source": "Big Beat",
+      "targets": [
+        "Electronic",
+        "Big Beat"
+      ]
+    },
+    {
+      "source": "Big Room",
+      "targets": [
+        "Electronic",
+        "Big Room"
+      ]
+    },
+    {
+      "source": "Big Room House",
+      "targets": [
+        "Electronic",
+        "Big Room"
+      ]
+    },
+    {
+      "source": "Big room trance",
+      "targets": [
+        "Electronic",
+        "Big Room Trance"
+      ]
+    },
+    {
+      "source": "Bit Music",
+      "targets": [
+        "Electronic",
+        "Bit Music"
+      ]
+    },
+    {
+      "source": "Black Metal",
+      "targets": [
+        "Metal",
+        "Black Metal"
+      ]
+    },
+    {
+      "source": "Blue-Eyed Soul",
+      "targets": [
+        "R&B",
+        "Blue-Eyed Soul"
+      ]
+    },
+    {
+      "source": "Bluegrass",
+      "targets": [
+        "Country",
+        "Bluegrass"
+      ]
+    },
+    {
+      "source": "Blues",
+      "targets": [
+        "Blues"
+      ]
+    },
+    {
+      "source": "Blues Rock",
+      "targets": [
+        "Rock",
+        "Blues Rock"
+      ]
+    },
+    {
+      "source": "Bolero",
+      "targets": [
+        "Latin",
+        "Bolero"
+      ]
+    },
+    {
+      "source": "Boogie",
+      "targets": [
+        "Funk",
+        "Boogie"
+      ]
+    },
+    {
+      "source": "Boogie Rock",
+      "targets": [
+        "Rock",
+        "Boogie Rock"
+      ]
+    },
+    {
+      "source": "Boom Bap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Bossa nova",
+      "targets": [
+        "Latin",
+        "Bossa Nova"
+      ]
+    },
+    {
+      "source": "Bounce",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Breakbeat",
+      "targets": [
+        "Electronic",
+        "Breakbeat"
+      ]
+    },
+    {
+      "source": "Breakcore",
+      "targets": [
+        "Electronic",
+        "Breakcore"
+      ]
+    },
+    {
+      "source": "Breaks",
+      "targets": [
+        "Electronic",
+        "Breaks"
+      ]
+    },
+    {
+      "source": "Brill building",
+      "targets": [
+        "Pop",
+        "Brill Building"
+      ]
+    },
+    {
+      "source": "British Blues",
+      "targets": [
+        "Blues",
+        "British Blues"
+      ]
+    },
+    {
+      "source": "British Folk Rock",
+      "targets": [
+        "Rock",
+        "British Folk Rock"
+      ]
+    },
+    {
+      "source": "British Rhythm & Blues",
+      "targets": [
+        "Blues",
+        "British Rhythm & Blues"
+      ]
+    },
+    {
+      "source": "Britpop",
+      "targets": [
+        "Rock",
+        "Britpop"
+      ]
+    },
+    {
+      "source": "Bro-country",
+      "targets": [
+        "Country",
+        "Bro-Country"
+      ]
+    },
+    {
+      "source": "Broken beat",
+      "targets": [
+        "Electronic",
+        "Broken Beat"
+      ]
+    },
+    {
+      "source": "Brostep",
+      "targets": [
+        "Electronic",
+        "Brostep"
+      ]
+    },
+    {
+      "source": "Bubblegum Dance",
+      "targets": [
+        "Electronic",
+        "Bubblegum Dance"
+      ]
+    },
+    {
+      "source": "Bubblegum pop",
+      "targets": [
+        "Pop",
+        "Bubblegum Pop"
+      ]
+    },
+    {
+      "source": "cabaret",
+      "targets": [
+        "Easy Listening",
+        "Cabaret"
+      ]
+    },
+    {
+      "source": "Calypso",
+      "targets": [
+        "Latin",
+        "Calypso"
+      ]
+    },
+    {
+      "source": "CancióN MelóDica",
+      "targets": [
+        "Latin",
+        "Canción Melódica"
+      ]
+    },
+    {
+      "source": "Celtic Punk",
+      "targets": [
+        "Punk",
+        "Celtic Punk"
+      ]
+    },
+    {
+      "source": "Celtic rock",
+      "targets": [
+        "Rock",
+        "Celtic Rock"
+      ]
+    },
+    {
+      "source": "Chamber Pop",
+      "targets": [
+        "Classical",
+        "Chamber Pop"
+      ]
+    },
+    {
+      "source": "Chicago bop",
+      "targets": [
+        "Jazz",
+        "Chicago Bop"
+      ]
+    },
+    {
+      "source": "Chicago Drill",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Chicago House",
+      "targets": [
+        "Electronic",
+        "Chicago House"
+      ]
+    },
+    {
+      "source": "Children'S Music",
+      "targets": [
+        "Children's Music"
+      ]
+    },
+    {
+      "source": "Chill",
+      "targets": [
+        "Electronic",
+        "Chill"
+      ]
+    },
+    {
+      "source": "Chillout",
+      "targets": [
+        "Electronic",
+        "Chill"
+      ]
+    },
+    {
+      "source": "Chillstep",
+      "targets": [
+        "Electronic",
+        "Chillstep"
+      ]
+    },
+    {
+      "source": "Chillwave",
+      "targets": [
+        "Electronic",
+        "Chillwave"
+      ]
+    },
+    {
+      "source": "Chiptune",
+      "targets": [
+        "Electronic",
+        "Chiptune"
+      ]
+    },
+    {
+      "source": "Chopped and screwed",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Christian",
+      "targets": [
+        "Gospel",
+        "Christian"
+      ]
+    },
+    {
+      "source": "Christian Metal",
+      "targets": [
+        "Metal",
+        "Christian Metal"
+      ]
+    },
+    {
+      "source": "Christian Rock",
+      "targets": [
+        "Gospel",
+        "Christian Rock"
+      ]
+    },
+    {
+      "source": "Christmas Music",
+      "targets": [
+        "Holiday",
+        "Christmas Music"
+      ]
+    },
+    {
+      "source": "Cinematic Classical",
+      "targets": [
+        "Classical",
+        "Cinematic Classical"
+      ]
+    },
+    {
+      "source": "Classic Country",
+      "targets": [
+        "Country",
+        "Classic Country"
+      ]
+    },
+    {
+      "source": "Classic Rock",
+      "targets": [
+        "Rock",
+        "Classic Rock"
+      ]
+    },
+    {
+      "source": "Classical",
+      "targets": [
+        "Classical"
+      ]
+    },
+    {
+      "source": "Classical Crossover",
+      "targets": [
+        "Classical",
+        "Classical Crossover"
+      ]
+    },
+    {
+      "source": "Cloud Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Club",
+      "targets": [
+        "Electronic",
+        "Club"
+      ]
+    },
+    {
+      "source": "Coke Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Coldwave",
+      "targets": [
+        "Rock",
+        "Coldwave"
+      ]
+    },
+    {
+      "source": "Colombian Pop",
+      "targets": [
+        "Pop",
+        "Colombian Pop"
+      ]
+    },
+    {
+      "source": "Comedy",
+      "targets": [
+        "Comedy"
+      ]
+    },
+    {
+      "source": "Comedy Rock",
+      "targets": [
+        "Rock",
+        "Comedy Rock"
+      ]
+    },
+    {
+      "source": "Complextro",
+      "targets": [
+        "Electronic",
+        "Complextro"
+      ]
+    },
+    {
+      "source": "Conscious Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Contemporary Christian",
+      "targets": [
+        "Gospel",
+        "Contemporary Christian"
+      ]
+    },
+    {
+      "source": "Contemporary Country",
+      "targets": [
+        "Country",
+        "Contemporary Country"
+      ]
+    },
+    {
+      "source": "Contemporary Folk",
+      "targets": [
+        "Folk",
+        "Contemporary Folk"
+      ]
+    },
+    {
+      "source": "Contemporary Gospel",
+      "targets": [
+        "Gospel",
+        "Contemporary Gospel"
+      ]
+    },
+    {
+      "source": "Contemporary jazz",
+      "targets": [
+        "Jazz",
+        "Contemporary Jazz"
+      ]
+    },
+    {
+      "source": "Contemporary R&B",
+      "targets": [
+        "R&B",
+        "Contemporary R&B"
+      ]
+    },
+    {
+      "source": "Country",
+      "targets": [
+        "Country"
+      ]
+    },
+    {
+      "source": "Country Blues",
+      "targets": [
+        "Blues",
+        "Country Blues"
+      ]
+    },
+    {
+      "source": "Country Gospel",
+      "targets": [
+        "Country",
+        "Country Gospel"
+      ]
+    },
+    {
+      "source": "Country Pop",
+      "targets": [
+        "Country",
+        "Country Pop"
+      ]
+    },
+    {
+      "source": "Country Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Country Rock",
+      "targets": [
+        "Rock",
+        "Country Rock"
+      ]
+    },
+    {
+      "source": "Country Soul",
+      "targets": [
+        "Country",
+        "Country Soul"
+      ]
+    },
+    {
+      "source": "Cowpunk",
+      "targets": [
+        "Punk",
+        "Cowpunk"
+      ]
+    },
+    {
+      "source": "Crossover Thrash",
+      "targets": [
+        "Metal",
+        "Crossover Thrash"
+      ]
+    },
+    {
+      "source": "Crunk",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Crunkcore",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Cumbia",
+      "targets": [
+        "Latin",
+        "Cumbia"
+      ]
+    },
+    {
+      "source": "Cumbia mexicana",
+      "targets": [
+        "Latin",
+        "Cumbia Mexicana"
+      ]
+    },
+    {
+      "source": "Cyberpunk",
+      "targets": [
+        "Electronic",
+        "Cyberpunk"
+      ]
+    },
+    {
+      "source": "Dance",
+      "targets": [
+        "Electronic",
+        "Dance"
+      ]
+    },
+    {
+      "source": "Dance-Pop",
+      "targets": [
+        "Pop",
+        "Dance-Pop"
+      ]
+    },
+    {
+      "source": "Dance-Punk",
+      "targets": [
+        "Punk",
+        "Dance-Punk"
+      ]
+    },
+    {
+      "source": "dance-punk revival",
+      "targets": [
+        "Punk",
+        "Dance-Punk"
+      ]
+    },
+    {
+      "source": "Dance-Rock",
+      "targets": [
+        "Rock",
+        "Dance-Rock"
+      ]
+    },
+    {
+      "source": "Dancefloor Drum And Bass",
+      "targets": [
+        "Electronic",
+        "Dancefloor Drum and Bass"
+      ]
+    },
+    {
+      "source": "Dancehall",
+      "targets": [
+        "Reggae",
+        "Dancehall"
+      ]
+    },
+    {
+      "source": "Dark ambient",
+      "targets": [
+        "Electronic",
+        "Dark Ambient"
+      ]
+    },
+    {
+      "source": "Dark Cabaret",
+      "targets": [
+        "Cabaret",
+        "Dark Cabaret"
+      ]
+    },
+    {
+      "source": "Dark Electronic",
+      "targets": [
+        "Electronic",
+        "Dark Electronic"
+      ]
+    },
+    {
+      "source": "Dark Pop",
+      "targets": [
+        "Pop",
+        "Dark Pop"
+      ]
+    },
+    {
+      "source": "Dark Techno",
+      "targets": [
+        "Electronic",
+        "Dark Techno"
+      ]
+    },
+    {
+      "source": "Dark wave",
+      "targets": [
+        "Rock",
+        "Dark Wave"
+      ]
+    },
+    {
+      "source": "Darksynth",
+      "targets": [
+        "Electronic",
+        "Darksynth"
+      ]
+    },
+    {
+      "source": "Death Metal",
+      "targets": [
+        "Metal",
+        "Death Metal"
+      ]
+    },
+    {
+      "source": "deejay",
+      "targets": [
+        "Reggae",
+        "Deejay"
+      ]
+    },
+    {
+      "source": "Deep House",
+      "targets": [
+        "Electronic",
+        "Deep House"
+      ]
+    },
+    {
+      "source": "Deep Soul",
+      "targets": [
+        "R&B",
+        "Deep Soul"
+      ]
+    },
+    {
+      "source": "Descarga",
+      "targets": [
+        "Latin",
+        "Descarga"
+      ]
+    },
+    {
+      "source": "Digicore",
+      "targets": [
+        "Electronic",
+        "Digicore"
+      ]
+    },
+    {
+      "source": "Dirty South",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Disco",
+      "targets": [
+        "Electronic",
+        "Disco"
+      ]
+    },
+    {
+      "source": "Donk",
+      "targets": [
+        "Electronic",
+        "Donk"
+      ]
+    },
+    {
+      "source": "Doo-Wop",
+      "targets": [
+        "Pop",
+        "Doo-Wop"
+      ]
+    },
+    {
+      "source": "Doom metal",
+      "targets": [
+        "Metal",
+        "Doom Metal"
+      ]
+    },
+    {
+      "source": "Downtempo",
+      "targets": [
+        "Electronic",
+        "Downtempo"
+      ]
+    },
+    {
+      "source": "Dream Pop",
+      "targets": [
+        "Pop",
+        "Dream Pop"
+      ]
+    },
+    {
+      "source": "Dream Trance",
+      "targets": [
+        "Electronic",
+        "Dream Trance"
+      ]
+    },
+    {
+      "source": "Dreamwave",
+      "targets": [
+        "Electronic",
+        "Dreamwave"
+      ]
+    },
+    {
+      "source": "Drift Phonk",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Drill",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Drum And Bass",
+      "targets": [
+        "Electronic",
+        "Drum and Bass"
+      ]
+    },
+    {
+      "source": "Drumstep",
+      "targets": [
+        "Electronic",
+        "Drumstep"
+      ]
+    },
+    {
+      "source": "Dub",
+      "targets": [
+        "Reggae",
+        "Dub"
+      ]
+    },
+    {
+      "source": "Dubstep",
+      "targets": [
+        "Electronic",
+        "Dubstep"
+      ]
+    },
+    {
+      "source": "Dutch House",
+      "targets": [
+        "Electronic",
+        "Dutch House"
+      ]
+    },
+    {
+      "source": "East Coast Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Easy Listening",
+      "targets": [
+        "Easy Listening"
+      ]
+    },
+    {
+      "source": "Ebm",
+      "targets": [
+        "Electronic",
+        "EBM"
+      ]
+    },
+    {
+      "source": "EDM",
+      "targets": [
+        "Electronic",
+        "EDM"
+      ]
+    },
+    {
+      "source": "Electric Blues",
+      "targets": [
+        "Blues",
+        "Electric Blues"
+      ]
+    },
+    {
+      "source": "Electric Texas Blues",
+      "targets": [
+        "Blues",
+        "Electric Texas Blues"
+      ]
+    },
+    {
+      "source": "Electro",
+      "targets": [
+        "Electronic",
+        "Electro"
+      ]
+    },
+    {
+      "source": "Electro Hop",
+      "targets": [
+        "Electronic",
+        "Electro Hop"
+      ]
+    },
+    {
+      "source": "Electro House",
+      "targets": [
+        "Electronic",
+        "Electro House"
+      ]
+    },
+    {
+      "source": "Electro Swing",
+      "targets": [
+        "Electronic",
+        "Electro Swing"
+      ]
+    },
+    {
+      "source": "Electro-Disco",
+      "targets": [
+        "Electronic",
+        "Electro-Disco"
+      ]
+    },
+    {
+      "source": "Electro-Industrial",
+      "targets": [
+        "Electronic",
+        "Electro-Industrial"
+      ]
+    },
+    {
+      "source": "Electro-Pop",
+      "targets": [
+        "Pop",
+        "Electropop"
+      ]
+    },
+    {
+      "source": "Electronic",
+      "targets": [
+        "Electronic"
+      ]
+    },
+    {
+      "source": "Electronic Rock",
+      "targets": [
+        "Rock",
+        "Electronic Rock"
+      ]
+    },
+    {
+      "source": "Electronica",
+      "targets": [
+        "Electronic"
+      ]
+    },
+    {
+      "source": "Electropop",
+      "targets": [
+        "Pop",
+        "Electropop"
+      ]
+    },
+    {
+      "source": "Emo",
+      "targets": [
+        "Punk",
+        "Emo"
+      ]
+    },
+    {
+      "source": "Emo Pop",
+      "targets": [
+        "Punk",
+        "Emo Pop"
+      ]
+    },
+    {
+      "source": "emocore",
+      "targets": [
+        "Punk",
+        "Emo"
+      ]
+    },
+    {
+      "source": "Ethereal Wave",
+      "targets": [
+        "Rock",
+        "Ethereal Wave"
+      ]
+    },
+    {
+      "source": "Euphoric hardstyle",
+      "targets": [
+        "Electronic",
+        "Euphoric Hardstyle"
+      ]
+    },
+    {
+      "source": "Euro House",
+      "targets": [
+        "Electronic",
+        "Euro House"
+      ]
+    },
+    {
+      "source": "Euro-Disco",
+      "targets": [
+        "Electronic",
+        "Euro-Disco"
+      ]
+    },
+    {
+      "source": "Euro-Trance",
+      "targets": [
+        "Electronic",
+        "Euro-Trance"
+      ]
+    },
+    {
+      "source": "Eurobeat",
+      "targets": [
+        "Electronic",
+        "Eurobeat"
+      ]
+    },
+    {
+      "source": "Eurodance",
+      "targets": [
+        "Electronic",
+        "Eurodance"
+      ]
+    },
+    {
+      "source": "Europop",
+      "targets": [
+        "Pop",
+        "Europop"
+      ]
+    },
+    {
+      "source": "Experimental",
+      "targets": [
+        "Electronic",
+        "Experimental"
+      ]
+    },
+    {
+      "source": "Experimental Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Experimental Rock",
+      "targets": [
+        "Rock",
+        "Experimental Rock"
+      ]
+    },
+    {
+      "source": "Festival Progressive House",
+      "targets": [
+        "Electronic",
+        "Festival Progressive House"
+      ]
+    },
+    {
+      "source": "fidget house",
+      "targets": [
+        "Electronic",
+        "Fidget House"
+      ]
+    },
+    {
+      "source": "Folk",
+      "targets": [
+        "Folk"
+      ]
+    },
+    {
+      "source": "Folk Metal",
+      "targets": [
+        "Metal",
+        "Folk Metal"
+      ]
+    },
+    {
+      "source": "Folk Pop",
+      "targets": [
+        "Folk",
+        "Folk Pop"
+      ]
+    },
+    {
+      "source": "Folk punk",
+      "targets": [
+        "Folk",
+        "Folk Punk"
+      ]
+    },
+    {
+      "source": "Folk Rock",
+      "targets": [
+        "Rock",
+        "Folk Rock"
+      ]
+    },
+    {
+      "source": "Folktronica",
+      "targets": [
+        "Folk",
+        "Folktronica"
+      ]
+    },
+    {
+      "source": "Forró",
+      "targets": [
+        "Latin",
+        "Forró"
+      ]
+    },
+    {
+      "source": "Freakbeat",
+      "targets": [
+        "Rock",
+        "Freakbeat"
+      ]
+    },
+    {
+      "source": "Freestyle",
+      "targets": [
+        "Electronic",
+        "Freestyle"
+      ]
+    },
+    {
+      "source": "Frenchcore",
+      "targets": [
+        "Electronic",
+        "Frenchcore"
+      ]
+    },
+    {
+      "source": "Funk",
+      "targets": [
+        "Funk"
+      ]
+    },
+    {
+      "source": "Funk Metal",
+      "targets": [
+        "Metal",
+        "Funk Metal"
+      ]
+    },
+    {
+      "source": "Funk Rock",
+      "targets": [
+        "Rock",
+        "Funk Rock"
+      ]
+    },
+    {
+      "source": "Funktronica",
+      "targets": [
+        "Funk",
+        "Funktronica"
+      ]
+    },
+    {
+      "source": "Funky House",
+      "targets": [
+        "Funk",
+        "Funky House"
+      ]
+    },
+    {
+      "source": "Future Bass",
+      "targets": [
+        "Electronic",
+        "Future Bass"
+      ]
+    },
+    {
+      "source": "Future Garage",
+      "targets": [
+        "Electronic",
+        "Future Garage"
+      ]
+    },
+    {
+      "source": "Future House",
+      "targets": [
+        "Electronic",
+        "Future House"
+      ]
+    },
+    {
+      "source": "Futurepop",
+      "targets": [
+        "Pop",
+        "Futurepop"
+      ]
+    },
+    {
+      "source": "G-Funk",
+      "targets": [
+        "Funk",
+        "G-Funk"
+      ]
+    },
+    {
+      "source": "G-House",
+      "targets": [
+        "Electronic",
+        "G-House"
+      ]
+    },
+    {
+      "source": "Gangsta Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Garage House",
+      "targets": [
+        "Electronic",
+        "Garage House"
+      ]
+    },
+    {
+      "source": "Garage Rock",
+      "targets": [
+        "Rock",
+        "Garage Rock"
+      ]
+    },
+    {
+      "source": "Garage Rock Revival",
+      "targets": [
+        "Rock",
+        "Garage Rock"
+      ]
+    },
+    {
+      "source": "Geek Rock",
+      "targets": [
+        "Rock",
+        "Geek Rock"
+      ]
+    },
+    {
+      "source": "Glam",
+      "targets": [
+        "Rock",
+        "Glam"
+      ]
+    },
+    {
+      "source": "Glam Metal",
+      "targets": [
+        "Metal",
+        "Glam Metal"
+      ]
+    },
+    {
+      "source": "Glam Punk",
+      "targets": [
+        "Punk",
+        "Glam Punk"
+      ]
+    },
+    {
+      "source": "Glam Rock",
+      "targets": [
+        "Rock",
+        "Glam"
+      ]
+    },
+    {
+      "source": "Glitch",
+      "targets": [
+        "Electronic",
+        "Glitch"
+      ]
+    },
+    {
+      "source": "Glitch Hop",
+      "targets": [
+        "Electronic",
+        "Glitch Hop"
+      ]
+    },
+    {
+      "source": "Glitch Hop Edm",
+      "targets": [
+        "Electronic",
+        "Glitch Hop"
+      ]
+    },
+    {
+      "source": "Goa Trance",
+      "targets": [
+        "Electronic",
+        "Goa Trance"
+      ]
+    },
+    {
+      "source": "Gospel",
+      "targets": [
+        "Gospel"
+      ]
+    },
+    {
+      "source": "Gothic",
+      "targets": [
+        "Rock",
+        "Gothic"
+      ]
+    },
+    {
+      "source": "Gothic Metal",
+      "targets": [
+        "Metal",
+        "Gothic Metal"
+      ]
+    },
+    {
+      "source": "Gothic Rock",
+      "targets": [
+        "Rock",
+        "Gothic"
+      ]
+    },
+    {
+      "source": "Groove Metal",
+      "targets": [
+        "Metal",
+        "Groove Metal"
+      ]
+    },
+    {
+      "source": "Grunge",
+      "targets": [
+        "Rock",
+        "Grunge"
+      ]
+    },
+    {
+      "source": "gypsy jazz",
+      "targets": [
+        "Jazz",
+        "Gypsy Jazz"
+      ]
+    },
+    {
+      "source": "Halftime",
+      "targets": [
+        "Electronic",
+        "Halftime"
+      ]
+    },
+    {
+      "source": "Hands Up",
+      "targets": [
+        "Electronic",
+        "Hands Up"
+      ]
+    },
+    {
+      "source": "Happy Hard Dance",
+      "targets": [
+        "Electronic",
+        "Happy Hard Dance"
+      ]
+    },
+    {
+      "source": "Happy Hardcore",
+      "targets": [
+        "Electronic",
+        "Happy Hardcore"
+      ]
+    },
+    {
+      "source": "Hard House",
+      "targets": [
+        "Electronic",
+        "Hard House"
+      ]
+    },
+    {
+      "source": "Hard Rock",
+      "targets": [
+        "Rock",
+        "Hard Rock"
+      ]
+    },
+    {
+      "source": "Hard Techno",
+      "targets": [
+        "Electronic",
+        "Hard Techno"
+      ]
+    },
+    {
+      "source": "Hard Trance",
+      "targets": [
+        "Electronic",
+        "Hard Trance"
+      ]
+    },
+    {
+      "source": "Hardcore",
+      "targets": [
+        "Electronic",
+        "Hardcore"
+      ]
+    },
+    {
+      "source": "Hardcore Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Hardcore Punk",
+      "targets": [
+        "Punk",
+        "Hardcore Punk"
+      ]
+    },
+    {
+      "source": "hardcore techno",
+      "targets": [
+        "Electronic",
+        "Hardcore Techno"
+      ]
+    },
+    {
+      "source": "Hardstyle",
+      "targets": [
+        "Electronic",
+        "Hardstyle"
+      ]
+    },
+    {
+      "source": "Heartland Rock",
+      "targets": [
+        "Rock",
+        "Heartland Rock"
+      ]
+    },
+    {
+      "source": "Heavy Metal",
+      "targets": [
+        "Metal",
+        "Heavy Metal"
+      ]
+    },
+    {
+      "source": "Heavy Psych",
+      "targets": [
+        "Rock",
+        "Heavy Psych"
+      ]
+    },
+    {
+      "source": "Hi-Nrg",
+      "targets": [
+        "Electronic",
+        "Hi-NRG"
+      ]
+    },
+    {
+      "source": "Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Hip Hop Soul",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Hip House",
+      "targets": [
+        "Electronic",
+        "Hip House"
+      ]
+    },
+    {
+      "source": "Hip-Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Hip-Hop/Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Honky Tonk",
+      "targets": [
+        "Country",
+        "Honky Tonk"
+      ]
+    },
+    {
+      "source": "Horrorcore",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "House",
+      "targets": [
+        "Electronic",
+        "House"
+      ]
+    },
+    {
+      "source": "Hybrid",
+      "targets": [
+        "Electronic",
+        "Hybrid"
+      ]
+    },
+    {
+      "source": "Hybrid Trap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Hyperpop",
+      "targets": [
+        "Pop",
+        "Hyperpop"
+      ]
+    },
+    {
+      "source": "Hyperpop-adjacent",
+      "targets": [
+        "Pop",
+        "Hyperpop-Adjacent"
+      ]
+    },
+    {
+      "source": "Idm",
+      "targets": [
+        "Electronic",
+        "IDM"
+      ]
+    },
+    {
+      "source": "Idol Kayō",
+      "targets": [
+        "Pop",
+        "Idol Kayō"
+      ]
+    },
+    {
+      "source": "Idol Pop",
+      "targets": [
+        "Pop",
+        "Idol Pop"
+      ]
+    },
+    {
+      "source": "Indie Folk",
+      "targets": [
+        "Folk",
+        "Indie Folk"
+      ]
+    },
+    {
+      "source": "Indie Pop",
+      "targets": [
+        "Pop",
+        "Indie Pop"
+      ]
+    },
+    {
+      "source": "Indie Rock",
+      "targets": [
+        "Rock",
+        "Indie Rock"
+      ]
+    },
+    {
+      "source": "Indietronica",
+      "targets": [
+        "Electronic",
+        "Indietronica"
+      ]
+    },
+    {
+      "source": "Industrial",
+      "targets": [
+        "Electronic",
+        "Industrial"
+      ]
+    },
+    {
+      "source": "industrial hip hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Industrial Metal",
+      "targets": [
+        "Metal",
+        "Industrial Metal"
+      ]
+    },
+    {
+      "source": "Industrial Rock",
+      "targets": [
+        "Rock",
+        "Industrial Rock"
+      ]
+    },
+    {
+      "source": "Instrumental",
+      "targets": [
+        "Other",
+        "Instrumental"
+      ]
+    },
+    {
+      "source": "instrumental hip hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Instrumental Rock",
+      "targets": [
+        "Rock",
+        "Instrumental Rock"
+      ]
+    },
+    {
+      "source": "irish folk",
+      "targets": [
+        "Folk",
+        "Irish Folk"
+      ]
+    },
+    {
+      "source": "italo house",
+      "targets": [
+        "Electronic",
+        "Italo House"
+      ]
+    },
+    {
+      "source": "Italo-Disco",
+      "targets": [
+        "Electronic",
+        "Italo-Disco"
+      ]
+    },
+    {
+      "source": "J-Pop",
+      "targets": [
+        "Pop",
+        "J-Pop"
+      ]
+    },
+    {
+      "source": "j-rock",
+      "targets": [
+        "Rock",
+        "J-Rock"
+      ]
+    },
+    {
+      "source": "Jam Band",
+      "targets": [
+        "Rock",
+        "Jam Band"
+      ]
+    },
+    {
+      "source": "Jamaican Ska",
+      "targets": [
+        "Reggae",
+        "Ska"
+      ]
+    },
+    {
+      "source": "Jangle Pop",
+      "targets": [
+        "Pop",
+        "Jangle Pop"
+      ]
+    },
+    {
+      "source": "Jazz",
+      "targets": [
+        "Jazz"
+      ]
+    },
+    {
+      "source": "Jazz Fusion",
+      "targets": [
+        "Jazz",
+        "Jazz Fusion"
+      ]
+    },
+    {
+      "source": "Jazz Pop",
+      "targets": [
+        "Jazz",
+        "Jazz Pop"
+      ]
+    },
+    {
+      "source": "Jazz Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Jazz Rock",
+      "targets": [
+        "Jazz",
+        "Jazz Rock"
+      ]
+    },
+    {
+      "source": "Jersey Club",
+      "targets": [
+        "Electronic",
+        "Jersey Club"
+      ]
+    },
+    {
+      "source": "Jump",
+      "targets": [
+        "Electronic",
+        "Jump"
+      ]
+    },
+    {
+      "source": "Jump Blues",
+      "targets": [
+        "Blues",
+        "Jump Blues"
+      ]
+    },
+    {
+      "source": "Jumpstyle",
+      "targets": [
+        "Electronic",
+        "Jumpstyle"
+      ]
+    },
+    {
+      "source": "jungle",
+      "targets": [
+        "Electronic",
+        "Jungle"
+      ]
+    },
+    {
+      "source": "K-Pop",
+      "targets": [
+        "Pop",
+        "K-Pop"
+      ]
+    },
+    {
+      "source": "Latin",
+      "targets": [
+        "Latin"
+      ]
+    },
+    {
+      "source": "Latin Ballad",
+      "targets": [
+        "Latin",
+        "Latin Ballad"
+      ]
+    },
+    {
+      "source": "Latin Jazz",
+      "targets": [
+        "Jazz",
+        "Latin Jazz"
+      ]
+    },
+    {
+      "source": "Latin Music",
+      "targets": [
+        "Latin"
+      ]
+    },
+    {
+      "source": "Latin Pop",
+      "targets": [
+        "Latin",
+        "Latin Pop"
+      ]
+    },
+    {
+      "source": "Latin Rock",
+      "targets": [
+        "Rock",
+        "Latin Rock"
+      ]
+    },
+    {
+      "source": "Leftfield",
+      "targets": [
+        "Electronic",
+        "Leftfield"
+      ]
+    },
+    {
+      "source": "liquid funk",
+      "targets": [
+        "Funk",
+        "Liquid Funk"
+      ]
+    },
+    {
+      "source": "Lo-Fi Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Lounge",
+      "targets": [
+        "Easy Listening",
+        "Lounge"
+      ]
+    },
+    {
+      "source": "Lovers Rock",
+      "targets": [
+        "Reggae",
+        "Lovers Rock"
+      ]
+    },
+    {
+      "source": "Madchester",
+      "targets": [
+        "Rock",
+        "Madchester"
+      ]
+    },
+    {
+      "source": "Mainstage",
+      "targets": [
+        "Electronic",
+        "Mainstage"
+      ]
+    },
+    {
+      "source": "Mainstream Rock",
+      "targets": [
+        "Rock",
+        "Mainstream Rock"
+      ]
+    },
+    {
+      "source": "mambo",
+      "targets": [
+        "Latin",
+        "Mambo"
+      ]
+    },
+    {
+      "source": "mambo urbano",
+      "targets": [
+        "Latin",
+        "Mambo Urbano"
+      ]
+    },
+    {
+      "source": "Mariachi",
+      "targets": [
+        "Latin",
+        "Mariachi"
+      ]
+    },
+    {
+      "source": "math rock",
+      "targets": [
+        "Rock",
+        "Math Rock"
+      ]
+    },
+    {
+      "source": "Medieval",
+      "targets": [
+        "Folk",
+        "Medieval"
+      ]
+    },
+    {
+      "source": "Melbourne Bounce",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Melodic",
+      "targets": [
+        "Electronic",
+        "Melodic"
+      ]
+    },
+    {
+      "source": "Melodic Bass",
+      "targets": [
+        "Electronic",
+        "Melodic Bass"
+      ]
+    },
+    {
+      "source": "Melodic Death Metal",
+      "targets": [
+        "Metal",
+        "Melodic Death Metal"
+      ]
+    },
+    {
+      "source": "Melodic Dubstep",
+      "targets": [
+        "Electronic",
+        "Melodic Dubstep"
+      ]
+    },
+    {
+      "source": "Melodic EDM",
+      "targets": [
+        "Electronic",
+        "Melodic EDM"
+      ]
+    },
+    {
+      "source": "Melodic Hardcore",
+      "targets": [
+        "Electronic",
+        "Melodic Hardcore"
+      ]
+    },
+    {
+      "source": "Melodic House",
+      "targets": [
+        "Electronic",
+        "Melodic House"
+      ]
+    },
+    {
+      "source": "Melodic Metalcore",
+      "targets": [
+        "Metal",
+        "Melodic Metalcore"
+      ]
+    },
+    {
+      "source": "melodic trance",
+      "targets": [
+        "Electronic",
+        "Melodic Trance"
+      ]
+    },
+    {
+      "source": "Memetechno",
+      "targets": [
+        "Electronic",
+        "Memetechno"
+      ]
+    },
+    {
+      "source": "Merengue",
+      "targets": [
+        "Latin",
+        "Merengue"
+      ]
+    },
+    {
+      "source": "Metal",
+      "targets": [
+        "Metal"
+      ]
+    },
+    {
+      "source": "Metalcore",
+      "targets": [
+        "Metal",
+        "Metalcore"
+      ]
+    },
+    {
+      "source": "Miami Bass",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Midtempo Bass",
+      "targets": [
+        "Electronic",
+        "Midtempo Bass"
+      ]
+    },
+    {
+      "source": "Minneapolis Sound",
+      "targets": [
+        "R&B",
+        "Minneapolis Sound"
+      ]
+    },
+    {
+      "source": "Mod",
+      "targets": [
+        "Rock",
+        "Mod"
+      ]
+    },
+    {
+      "source": "Modern Classical",
+      "targets": [
+        "Classical",
+        "Modern Classical"
+      ]
+    },
+    {
+      "source": "Moombahcore",
+      "targets": [
+        "Electronic",
+        "Moombahcore"
+      ]
+    },
+    {
+      "source": "Moombahton",
+      "targets": [
+        "Electronic",
+        "Moombahton"
+      ]
+    },
+    {
+      "source": "Motown",
+      "targets": [
+        "R&B",
+        "Motown"
+      ]
+    },
+    {
+      "source": "Music Hall",
+      "targets": [
+        "Soundtrack",
+        "Music Hall"
+      ]
+    },
+    {
+      "source": "Musical",
+      "targets": [
+        "Soundtrack",
+        "Musical"
+      ]
+    },
+    {
+      "source": "NCS-style",
+      "targets": [
+        "Electronic",
+        "Ncs-Style"
+      ]
+    },
+    {
+      "source": "Neo Soul",
+      "targets": [
+        "R&B",
+        "Neo-Soul"
+      ]
+    },
+    {
+      "source": "Neo-Psychedelia",
+      "targets": [
+        "Rock",
+        "Neo-Psychedelia"
+      ]
+    },
+    {
+      "source": "Neo-traditional country",
+      "targets": [
+        "Country",
+        "Neo-Traditional Country"
+      ]
+    },
+    {
+      "source": "Neo-Trance",
+      "targets": [
+        "Electronic",
+        "Neo-Trance"
+      ]
+    },
+    {
+      "source": "Neoclassical Metal",
+      "targets": [
+        "Metal",
+        "Neoclassical Metal"
+      ]
+    },
+    {
+      "source": "New Age",
+      "targets": [
+        "New Age"
+      ]
+    },
+    {
+      "source": "New Jack Swing",
+      "targets": [
+        "R&B",
+        "New Jack Swing"
+      ]
+    },
+    {
+      "source": "New Rave",
+      "targets": [
+        "Electronic",
+        "New Rave"
+      ]
+    },
+    {
+      "source": "New Romantic",
+      "targets": [
+        "Rock",
+        "New Romantic"
+      ]
+    },
+    {
+      "source": "New Wave",
+      "targets": [
+        "Rock",
+        "New Wave"
+      ]
+    },
+    {
+      "source": "Noise Rock",
+      "targets": [
+        "Rock",
+        "Noise Rock"
+      ]
+    },
+    {
+      "source": "Non-Music",
+      "targets": [
+        "Other",
+        "Non-Music"
+      ]
+    },
+    {
+      "source": "Nu Disco",
+      "targets": [
+        "Electronic",
+        "Nu Disco"
+      ]
+    },
+    {
+      "source": "Nu Jazz",
+      "targets": [
+        "Jazz",
+        "Nu Jazz"
+      ]
+    },
+    {
+      "source": "Nu Metal",
+      "targets": [
+        "Metal",
+        "Nu Metal"
+      ]
+    },
+    {
+      "source": "Nwobhm",
+      "targets": [
+        "Metal",
+        "NWOBHM"
+      ]
+    },
+    {
+      "source": "occult rock",
+      "targets": [
+        "Rock",
+        "Occult Rock"
+      ]
+    },
+    {
+      "source": "Oi",
+      "targets": [
+        "Punk",
+        "Oi"
+      ]
+    },
+    {
+      "source": "Outrun",
+      "targets": [
+        "Electronic",
+        "Outrun"
+      ]
+    },
+    {
+      "source": "Pachanga",
+      "targets": [
+        "Latin",
+        "Pachanga"
+      ]
+    },
+    {
+      "source": "Pagan black metal",
+      "targets": [
+        "Metal",
+        "Pagan Black Metal"
+      ]
+    },
+    {
+      "source": "paisley underground",
+      "targets": [
+        "Rock",
+        "Paisley Underground"
+      ]
+    },
+    {
+      "source": "Peak time techno",
+      "targets": [
+        "Electronic",
+        "Peak Time Techno"
+      ]
+    },
+    {
+      "source": "Philly Soul",
+      "targets": [
+        "R&B",
+        "Philly Soul"
+      ]
+    },
+    {
+      "source": "Phonk",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Phonk House",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Piano Blues",
+      "targets": [
+        "Blues",
+        "Piano Blues"
+      ]
+    },
+    {
+      "source": "Piano Rock",
+      "targets": [
+        "Rock",
+        "Piano Rock"
+      ]
+    },
+    {
+      "source": "Pigfuck",
+      "targets": [
+        "Rock",
+        "Pigfuck"
+      ]
+    },
+    {
+      "source": "Political Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Polka",
+      "targets": [
+        "Folk",
+        "Polka"
+      ]
+    },
+    {
+      "source": "Pop",
+      "targets": [
+        "Pop"
+      ]
+    },
+    {
+      "source": "Pop Latino",
+      "targets": [
+        "Latin",
+        "Latin Pop"
+      ]
+    },
+    {
+      "source": "Pop Metal",
+      "targets": [
+        "Metal",
+        "Pop Metal"
+      ]
+    },
+    {
+      "source": "Pop Punk",
+      "targets": [
+        "Punk",
+        "Pop Punk"
+      ]
+    },
+    {
+      "source": "Pop Rap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Pop Rock",
+      "targets": [
+        "Rock",
+        "Pop Rock"
+      ]
+    },
+    {
+      "source": "Pop Soul",
+      "targets": [
+        "R&B",
+        "Pop Soul"
+      ]
+    },
+    {
+      "source": "Pop-Rock",
+      "targets": [
+        "Rock",
+        "Pop Rock"
+      ]
+    },
+    {
+      "source": "Pop/Rock",
+      "targets": [
+        "Rock",
+        "Pop Rock"
+      ]
+    },
+    {
+      "source": "Pop_bypass",
+      "targets": [
+        "Pop"
+      ]
+    },
+    {
+      "source": "Post-Britpop",
+      "targets": [
+        "Rock",
+        "Post-Britpop"
+      ]
+    },
+    {
+      "source": "Post-Grunge",
+      "targets": [
+        "Rock",
+        "Post-Grunge"
+      ]
+    },
+    {
+      "source": "Post-Hardcore",
+      "targets": [
+        "Punk",
+        "Post-Hardcore"
+      ]
+    },
+    {
+      "source": "Post-Metal",
+      "targets": [
+        "Metal",
+        "Post-Metal"
+      ]
+    },
+    {
+      "source": "Post-Punk",
+      "targets": [
+        "Punk",
+        "Post-Punk"
+      ]
+    },
+    {
+      "source": "Post-Punk Revival",
+      "targets": [
+        "Punk",
+        "Post-Punk"
+      ]
+    },
+    {
+      "source": "Post-Rock",
+      "targets": [
+        "Rock",
+        "Post-Rock"
+      ]
+    },
+    {
+      "source": "Power Metal",
+      "targets": [
+        "Metal",
+        "Power Metal"
+      ]
+    },
+    {
+      "source": "Power Pop",
+      "targets": [
+        "Pop",
+        "Power Pop"
+      ]
+    },
+    {
+      "source": "Production Music",
+      "targets": [
+        "Soundtrack",
+        "Production Music"
+      ]
+    },
+    {
+      "source": "Progressive",
+      "targets": [
+        "Rock",
+        "Progressive"
+      ]
+    },
+    {
+      "source": "Progressive House",
+      "targets": [
+        "Electronic",
+        "Progressive House"
+      ]
+    },
+    {
+      "source": "Progressive Metal",
+      "targets": [
+        "Metal",
+        "Progressive Metal"
+      ]
+    },
+    {
+      "source": "Progressive Pop",
+      "targets": [
+        "Pop",
+        "Progressive Pop"
+      ]
+    },
+    {
+      "source": "Progressive psytrance",
+      "targets": [
+        "Electronic",
+        "Progressive Psytrance"
+      ]
+    },
+    {
+      "source": "Progressive Rock",
+      "targets": [
+        "Rock",
+        "Progressive"
+      ]
+    },
+    {
+      "source": "Progressive Trance",
+      "targets": [
+        "Electronic",
+        "Progressive Trance"
+      ]
+    },
+    {
+      "source": "Psychedelic",
+      "targets": [
+        "Rock",
+        "Psychedelic"
+      ]
+    },
+    {
+      "source": "psychedelic folk",
+      "targets": [
+        "Folk",
+        "Psychedelic Folk"
+      ]
+    },
+    {
+      "source": "Psychedelic Pop",
+      "targets": [
+        "Pop",
+        "Psychedelic Pop"
+      ]
+    },
+    {
+      "source": "Psychedelic Rock",
+      "targets": [
+        "Rock",
+        "Psychedelic"
+      ]
+    },
+    {
+      "source": "Psychedelic Soul",
+      "targets": [
+        "R&B",
+        "Psychedelic Soul"
+      ]
+    },
+    {
+      "source": "Psytrance",
+      "targets": [
+        "Electronic",
+        "Psytrance"
+      ]
+    },
+    {
+      "source": "Punk",
+      "targets": [
+        "Punk"
+      ]
+    },
+    {
+      "source": "Punk Blues",
+      "targets": [
+        "Blues",
+        "Punk Blues"
+      ]
+    },
+    {
+      "source": "Punk Rock",
+      "targets": [
+        "Punk"
+      ]
+    },
+    {
+      "source": "Punta",
+      "targets": [
+        "Latin",
+        "Punta"
+      ]
+    },
+    {
+      "source": "Quiet Storm",
+      "targets": [
+        "R&B",
+        "Quiet Storm"
+      ]
+    },
+    {
+      "source": "R&B",
+      "targets": [
+        "R&B"
+      ]
+    },
+    {
+      "source": "Ragga",
+      "targets": [
+        "Reggae",
+        "Ragga"
+      ]
+    },
+    {
+      "source": "Ragga Hip-Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Ragtime",
+      "targets": [
+        "Jazz",
+        "Ragtime"
+      ]
+    },
+    {
+      "source": "Ranchera",
+      "targets": [
+        "Latin",
+        "Ranchera"
+      ]
+    },
+    {
+      "source": "Rap Metal",
+      "targets": [
+        "Metal",
+        "Rap Metal"
+      ]
+    },
+    {
+      "source": "Rap Rock",
+      "targets": [
+        "Rock",
+        "Rap Rock"
+      ]
+    },
+    {
+      "source": "Rap/Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Rapcore",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Rave",
+      "targets": [
+        "Electronic",
+        "Rave"
+      ]
+    },
+    {
+      "source": "red dirt",
+      "targets": [
+        "Country",
+        "Red Dirt"
+      ]
+    },
+    {
+      "source": "Reggae",
+      "targets": [
+        "Reggae"
+      ]
+    },
+    {
+      "source": "Reggae Rock",
+      "targets": [
+        "Rock",
+        "Reggae Rock"
+      ]
+    },
+    {
+      "source": "Reggae-Pop",
+      "targets": [
+        "Reggae",
+        "Reggae-Pop"
+      ]
+    },
+    {
+      "source": "Reggaeton",
+      "targets": [
+        "Latin",
+        "Reggaeton"
+      ]
+    },
+    {
+      "source": "Reggaeton, Latin",
+      "targets": [
+        "Latin",
+        "Reggaeton"
+      ]
+    },
+    {
+      "source": "Rnb",
+      "targets": [
+        "R&B"
+      ]
+    },
+    {
+      "source": "Rock",
+      "targets": [
+        "Rock"
+      ]
+    },
+    {
+      "source": "Rock And Roll",
+      "targets": [
+        "Rock",
+        "Rock and Roll"
+      ]
+    },
+    {
+      "source": "Rock Opera",
+      "targets": [
+        "Classical",
+        "Rock Opera"
+      ]
+    },
+    {
+      "source": "Rockabilly",
+      "targets": [
+        "Rock",
+        "Rockabilly"
+      ]
+    },
+    {
+      "source": "Rocksteady",
+      "targets": [
+        "Reggae",
+        "Rocksteady"
+      ]
+    },
+    {
+      "source": "Roots Reggae",
+      "targets": [
+        "Reggae",
+        "Roots Reggae"
+      ]
+    },
+    {
+      "source": "Roots Rock",
+      "targets": [
+        "Rock",
+        "Roots Rock"
+      ]
+    },
+    {
+      "source": "Salsa",
+      "targets": [
+        "Latin",
+        "Salsa"
+      ]
+    },
+    {
+      "source": "Sampledelia",
+      "targets": [
+        "Electronic",
+        "Sampledelia"
+      ]
+    },
+    {
+      "source": "Schlager",
+      "targets": [
+        "Pop",
+        "Schlager"
+      ]
+    },
+    {
+      "source": "Screamo",
+      "targets": [
+        "Punk",
+        "Screamo"
+      ]
+    },
+    {
+      "source": "sertanejo",
+      "targets": [
+        "Country",
+        "Sertanejo"
+      ]
+    },
+    {
+      "source": "sertanejo romântico",
+      "targets": [
+        "Country",
+        "Sertanejo Romântico"
+      ]
+    },
+    {
+      "source": "Singer & Songwriter",
+      "targets": [
+        "Folk",
+        "Singer-Songwriter"
+      ]
+    },
+    {
+      "source": "Singer-Songwriter",
+      "targets": [
+        "Folk",
+        "Singer-Songwriter"
+      ]
+    },
+    {
+      "source": "Ska",
+      "targets": [
+        "Reggae",
+        "Ska"
+      ]
+    },
+    {
+      "source": "Ska Punk",
+      "targets": [
+        "Punk",
+        "Ska Punk"
+      ]
+    },
+    {
+      "source": "Skacore",
+      "targets": [
+        "Punk",
+        "Skacore"
+      ]
+    },
+    {
+      "source": "Skate Punk",
+      "targets": [
+        "Punk",
+        "Skate Punk"
+      ]
+    },
+    {
+      "source": "Sleaze Rock",
+      "targets": [
+        "Rock",
+        "Sleaze Rock"
+      ]
+    },
+    {
+      "source": "sludge metal",
+      "targets": [
+        "Metal",
+        "Sludge Metal"
+      ]
+    },
+    {
+      "source": "Smooth Soul",
+      "targets": [
+        "R&B",
+        "Smooth Soul"
+      ]
+    },
+    {
+      "source": "Soca",
+      "targets": [
+        "Latin",
+        "Soca"
+      ]
+    },
+    {
+      "source": "Soft Rock",
+      "targets": [
+        "Rock",
+        "Soft Rock"
+      ]
+    },
+    {
+      "source": "Sophisti-Pop",
+      "targets": [
+        "Pop",
+        "Sophisti-Pop"
+      ]
+    },
+    {
+      "source": "Soul",
+      "targets": [
+        "R&B",
+        "Soul"
+      ]
+    },
+    {
+      "source": "Southern Gospel",
+      "targets": [
+        "Gospel",
+        "Southern Gospel"
+      ]
+    },
+    {
+      "source": "Southern Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Southern Rock",
+      "targets": [
+        "Rock",
+        "Southern Rock"
+      ]
+    },
+    {
+      "source": "Space Rock",
+      "targets": [
+        "Rock",
+        "Space Rock"
+      ]
+    },
+    {
+      "source": "Space Rock Revival",
+      "targets": [
+        "Rock",
+        "Space Rock"
+      ]
+    },
+    {
+      "source": "Speed Metal",
+      "targets": [
+        "Metal",
+        "Speed Metal"
+      ]
+    },
+    {
+      "source": "spoken word",
+      "targets": [
+        "Spoken Word"
+      ]
+    },
+    {
+      "source": "Stoner Rock",
+      "targets": [
+        "Rock",
+        "Stoner Rock"
+      ]
+    },
+    {
+      "source": "Sunshine Pop",
+      "targets": [
+        "Pop",
+        "Sunshine Pop"
+      ]
+    },
+    {
+      "source": "Surf Rock",
+      "targets": [
+        "Rock",
+        "Surf Rock"
+      ]
+    },
+    {
+      "source": "Swamp Rock",
+      "targets": [
+        "Rock",
+        "Swamp Rock"
+      ]
+    },
+    {
+      "source": "Swing",
+      "targets": [
+        "Jazz",
+        "Swing"
+      ]
+    },
+    {
+      "source": "Symphonic Metal",
+      "targets": [
+        "Metal",
+        "Symphonic Metal"
+      ]
+    },
+    {
+      "source": "Symphonic Prog",
+      "targets": [
+        "Rock",
+        "Symphonic Prog"
+      ]
+    },
+    {
+      "source": "Symphonic Rock",
+      "targets": [
+        "Rock",
+        "Symphonic Rock"
+      ]
+    },
+    {
+      "source": "Synth Funk",
+      "targets": [
+        "Funk",
+        "Synth Funk"
+      ]
+    },
+    {
+      "source": "Synth-Pop",
+      "targets": [
+        "Pop",
+        "Synth-Pop"
+      ]
+    },
+    {
+      "source": "Synthwave",
+      "targets": [
+        "Electronic",
+        "Synthwave"
+      ]
+    },
+    {
+      "source": "Tech House",
+      "targets": [
+        "Electronic",
+        "Tech House"
+      ]
+    },
+    {
+      "source": "Tech Trance",
+      "targets": [
+        "Electronic",
+        "Tech Trance"
+      ]
+    },
+    {
+      "source": "Technical Thrash Metal",
+      "targets": [
+        "Metal",
+        "Technical Thrash Metal"
+      ]
+    },
+    {
+      "source": "Techno",
+      "targets": [
+        "Electronic",
+        "Techno"
+      ]
+    },
+    {
+      "source": "Teen Pop",
+      "targets": [
+        "Pop",
+        "Teen Pop"
+      ]
+    },
+    {
+      "source": "Tejano",
+      "targets": [
+        "Latin",
+        "Tejano"
+      ]
+    },
+    {
+      "source": "Tex-mex",
+      "targets": [
+        "Latin",
+        "Tex-Mex"
+      ]
+    },
+    {
+      "source": "Thrash Metal",
+      "targets": [
+        "Metal",
+        "Thrash Metal"
+      ]
+    },
+    {
+      "source": "Traditional Country",
+      "targets": [
+        "Country",
+        "Traditional Country"
+      ]
+    },
+    {
+      "source": "Traditional Mexicano",
+      "targets": [
+        "Latin",
+        "Traditional Mexicano"
+      ]
+    },
+    {
+      "source": "traditional pop",
+      "targets": [
+        "Pop",
+        "Traditional Pop"
+      ]
+    },
+    {
+      "source": "Trance",
+      "targets": [
+        "Electronic",
+        "Trance"
+      ]
+    },
+    {
+      "source": "trancestep",
+      "targets": [
+        "Electronic",
+        "Trancestep"
+      ]
+    },
+    {
+      "source": "Trap",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Trap Edm",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Trap Latino",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Trip Hop",
+      "targets": [
+        "Electronic",
+        "Trip-Hop"
+      ]
+    },
+    {
+      "source": "Tropical",
+      "targets": [
+        "Latin",
+        "Tropical"
+      ]
+    },
+    {
+      "source": "Tropical House",
+      "targets": [
+        "Electronic",
+        "Tropical House"
+      ]
+    },
+    {
+      "source": "tropical rock",
+      "targets": [
+        "Rock",
+        "Tropical Rock"
+      ]
+    },
+    {
+      "source": "tropipop",
+      "targets": [
+        "Latin",
+        "Tropipop"
+      ]
+    },
+    {
+      "source": "Turntablism",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Uk Garage",
+      "targets": [
+        "Electronic",
+        "UK Garage"
+      ]
+    },
+    {
+      "source": "Uk Hardcore",
+      "targets": [
+        "Electronic",
+        "UK Hardcore"
+      ]
+    },
+    {
+      "source": "Underground Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Vallenato",
+      "targets": [
+        "Latin",
+        "Vallenato"
+      ]
+    },
+    {
+      "source": "Viking Metal",
+      "targets": [
+        "Metal",
+        "Viking Metal"
+      ]
+    },
+    {
+      "source": "Vocal House",
+      "targets": [
+        "Electronic",
+        "Vocal House"
+      ]
+    },
+    {
+      "source": "vocal jazz",
+      "targets": [
+        "Jazz",
+        "Vocal Jazz"
+      ]
+    },
+    {
+      "source": "Vocal Trance",
+      "targets": [
+        "Electronic",
+        "Vocal Trance"
+      ]
+    },
+    {
+      "source": "West Coast Hip Hop",
+      "targets": [
+        "Hip Hop",
+        "Rap"
+      ]
+    },
+    {
+      "source": "Western",
+      "targets": [
+        "Country",
+        "Western"
+      ]
+    },
+    {
+      "source": "Wonky",
+      "targets": [
+        "Electronic",
+        "Wonky"
+      ]
+    },
+    {
+      "source": "World",
+      "targets": [
+        "World"
+      ]
+    },
+    {
+      "source": "Worldbeat",
+      "targets": [
+        "World",
+        "Worldbeat"
+      ]
+    }
+  ]
+}
