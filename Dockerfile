@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpipewire-0.3-dev libsoup-3.0-dev pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-RUN cargo install songrec --version 0.8.4 --no-default-features --root /songrec-install
+RUN cargo install songrec --version 0.7.5 --no-default-features --root /songrec-install
 
 FROM python:3.12-slim-bookworm
 
