@@ -90,6 +90,10 @@ CONFIG_PATH=/path/to/appdata/plexamp-toolbox DATA_PATH=/path/to/data docker comp
 
 The image includes FFmpeg, FLAC tools, and Chromaprint. Audio identification additionally needs SongRec, which is not included in the image. The rest of the application can run without it.
 
+### Unraid template
+
+The repository includes [`unraid/plexamp-toolbox.xml`](unraid/plexamp-toolbox.xml). Copy it to `/boot/config/plugins/dockerMan/templates-user/` on your Unraid server, then open **Docker → Add Container** and select **Plexamp-Toolbox** from the template list. The template defaults the data root to `/mnt/user`, so the expected library location is `/mnt/user/media/music`; change the host path if your data share is elsewhere.
+
 ## 🚀 Quick Start
 
 ### Option 1: One-Click Launch (Browser GUI)
