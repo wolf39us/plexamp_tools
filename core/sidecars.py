@@ -24,7 +24,7 @@ def has_audio_in_dir(folder_path):
     return False
 
 
-def scan_orphaned_sidecars(music_dir, progress_cb=None):
+def scan_orphaned_sidecars(music_dir, progress_cb=None, entries=None):
     """
     Scan for orphaned sidecars (.txt, .lrc, .jpg, .png).
     """
@@ -36,7 +36,10 @@ def scan_orphaned_sidecars(music_dir, progress_cb=None):
 
     # Materialize the directory listing once so the scan can report useful
     # progress instead of leaving the task modal at a fixed percentage.
-    walk_entries = list(os.walk(music_path))
+    walk_entries = entries if entries is not None else list(os.walk(music_path))
+    audio = {Path(folder): {Path(n).stem.casefold() for n in names if Path(n).suffix.lower() in AUDIO_EXTS}
+             for folder, _, names in walk_entries}
+    tree = {parent for folder, names in audio.items() if names for parent in (folder, *folder.parents)}
     total_dirs = len(walk_entries)
     if progress_cb:
         progress_cb({"phase": "sidecars", "scanned": 0, "total": total_dirs})
@@ -57,17 +60,17 @@ def scan_orphaned_sidecars(music_dir, progress_cb=None):
 
             # Check artist artwork
             if name_lower in ("artist.jpg", "artist.png", "artist.jpeg"):
-                if not has_audio_in_tree(folder):
+                if folder not in tree:
                     is_orphan = True
                     reason = "No audio tracks found anywhere in artist folder tree"
             elif ext in IMAGE_EXTS:
                 # Images need audio in the same folder
-                if not has_audio_in_dir(folder):
+                if not audio[folder]:
                     is_orphan = True
                     reason = "No audio tracks found in this folder"
             else:
                 # LRC or TXT files need a matching audio file (base.flac, base.mp3, etc.)
-                has_matching_audio = any((folder / f"{base}{a_ext}").exists() for a_ext in AUDIO_EXTS)
+                has_matching_audio = base.casefold() in audio[folder]
                 if not has_matching_audio:
                     is_orphan = True
                     reason = f"No matching audio track named '{base}' found in folder"
@@ -126,7 +129,7 @@ def scan_empty_directories(music_dir, progress_cb=None):
     return {"empty_dirs": empty_dirs}
 
 
-def delete_files(file_paths):
+def delete_files(file_paths, cfg):
     """Safely delete specified files."""
     deleted = []
     errors = []
@@ -134,7 +137,8 @@ def delete_files(file_paths):
         p = Path(fp)
         try:
             if p.is_file():
-                p.unlink()
+                from core.library import remove
+                remove(cfg, p)
                 deleted.append(fp)
         except Exception as e:
             errors.append({"path": fp, "error": str(e)})

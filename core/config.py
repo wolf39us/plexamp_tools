@@ -1,3 +1,5 @@
+import copy
+import tempfile
 import json
 import os
 from pathlib import Path
@@ -35,13 +37,13 @@ DEFAULT_CONFIG = {
         "sidebar": {
             "duplicates": True, "genrecollapser": True, "albumgenres": True,
             "playlistrating": True, "playlistmoods": True, "audioid": True,
-            "playlistorganizer": True, "releasedates": True, "sidecars": True,
+            "playlistorganizer": True, "playlistexport": True, "releasedates": True, "sidecars": True,
             "plex": True, "plexdups": True, "history": True,
         },
         "dashboard": {
             "libraryscan": True, "duplicates": True, "genrecollapser": True, "albumgenres": True,
             "playlistrating": True, "playlistmoods": True, "audioid": True,
-            "playlistorganizer": True, "releasedates": True, "sidecars": True,
+            "playlistorganizer": True, "playlistexport": True, "releasedates": True, "sidecars": True,
             "plex": True, "plexdups": True, "history": True,
         },
     },
@@ -73,20 +75,21 @@ def load_config():
             # Merge with defaults in case of missing keys
             for k, v in DEFAULT_CONFIG.items():
                 if k not in cfg:
-                    cfg[k] = v
+                    cfg[k] = copy.deepcopy(v)
                 elif isinstance(v, dict) and isinstance(cfg[k], dict):
                     for subk, subv in v.items():
                         if subk not in cfg[k]:
                             cfg[k][subk] = subv
             return cfg
     except Exception:
-        return DEFAULT_CONFIG.copy()
+        raise ValueError("Cannot read config.json")
 
 
 def save_config(cfg):
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+    with tempfile.NamedTemporaryFile(mode="w", dir=DATA_DIR, delete=False, encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
+    os.replace(f.name, CONFIG_PATH)
 
 
 def get_abs_path(relative_or_abs):
@@ -94,3 +97,37 @@ def get_abs_path(relative_or_abs):
     if p.is_absolute():
         return p
     return (DATA_DIR / p).resolve()
+
+
+def public_config():
+    cfg = load_config()
+    for section, key in (("plex", "token"), ("acoustid", "api_key"), ("acoustid", "user_key")):
+        cfg[section][key + "_saved"] = bool(cfg[section].pop(key, ""))
+    return cfg
+
+
+def update_settings(body):
+    cfg = load_config()
+    if "music_dir" in body:
+        root = Path(body["music_dir"])
+        if not root.is_absolute() or root.resolve() == Path("/"):
+            raise ValueError("Specify an absolute music folder")
+        cfg["music_dir"] = str(root)
+    if "recycle" in body:
+        cfg["recycle"] = body["recycle"] is True
+    plex = body.get("plex", {})
+    url = plex.get("url", cfg["plex"]["url"]).rstrip("/")
+    if url and not url.startswith(("http://", "https://")):
+        raise ValueError("Use an HTTP or HTTPS Plex URL")
+    if url != cfg["plex"]["url"].rstrip("/") and not plex.get("token"):
+        if url and cfg["plex"]["token"]:
+            raise ValueError("Enter a Plex token for the new server")
+        cfg["plex"]["token"] = ""
+    for section in ("plex", "acoustid", "duplicates", "ui_customization"):
+        for key, value in body.get(section, {}).items():
+            if key == "db_path" or (key not in DEFAULT_CONFIG[section] and key != "duplicate_archive"):
+                continue
+            if key in ("api_key", "user_key", "token") and not value:
+                continue
+            cfg[section][key] = value
+    save_config(cfg)

@@ -9,13 +9,13 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/wolf39us/plexamp_tools/issues</Support>
   <Project>https://github.com/wolf39us/plexamp_tools</Project>
-  <Overview>Local web tools for organizing a music library and managing Plex metadata. App settings, databases, and backups are stored in /config. Mount the host data root at /data; the music library is expected at /data/media/music.</Overview>
+  <Overview>Use the setup code in the container log on first sign-in. Local web tools for organizing a music library and managing Plex metadata. App settings, databases, and backups are stored in /config. Mount the host data root at /data; the music library is expected at /data/media/music.</Overview>
   <Category>MediaApp:Other:</Category>
   <WebUI>http://[IP]:[PORT:8484]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/wolf39us/plexamp_tools/main/unraid/plexamp-toolbox.xml</TemplateURL>
   <Config Name="Web UI Port" Target="8484" Default="8484" Mode="tcp" Description="Web interface port." Type="Port" Display="always" Required="true" Mask="false" />
   <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/plexamp-toolbox" Mode="rw" Description="Persistent application settings, databases, and backups." Type="Path" Display="always" Required="true" Mask="false" />
-  <Config Name="Data Root (contains media/music)" Target="/data" Default="/mnt/user" Mode="rw" Description="Host data directory. The music library should be in its media/music subdirectory." Type="Path" Display="always" Required="true" Mask="false" />
+  <Config Name="Data Root (contains media/music)" Target="/data" Default="/mnt/user/data" Mode="rw" Description="Host data directory. The music library should be in its media/music subdirectory." Type="Path" Display="always" Required="true" Mask="false" />
   <Config Name="PLEXAMP_DATA_DIR" Target="PLEXAMP_DATA_DIR" Default="/config" Mode="" Description="Application data directory inside the container." Type="Variable" Display="advanced" Required="true" Mask="false" />
   <Config Name="PLEXAMP_MUSIC_DIR" Target="PLEXAMP_MUSIC_DIR" Default="/data/media/music" Mode="" Description="Music library path inside the container." Type="Variable" Display="always" Required="true" Mask="false" />
   <Config Name="PLEXAMP_HOST" Target="PLEXAMP_HOST" Default="0.0.0.0" Mode="" Description="Listen on all container interfaces." Type="Variable" Display="advanced" Required="true" Mask="false" />

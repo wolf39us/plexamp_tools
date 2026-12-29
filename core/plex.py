@@ -69,11 +69,10 @@ def refresh_full_library(plex_url, plex_token, section_id):
     """Trigger a refresh of the entire music library."""
     plex_url = plex_url.rstrip("/")
     url = f"{plex_url}/library/sections/{section_id}/refresh"
-    params = urllib.parse.urlencode({"X-Plex-Token": plex_token})
-    full_url = f"{url}?{params}"
+    full_url = url
     
     try:
-        req = urllib.request.Request(full_url, method="GET")
+        req = urllib.request.Request(full_url, method="GET", headers={"X-Plex-Token": plex_token})
         with urllib.request.urlopen(req, timeout=15) as resp:
             if resp.status == 200:
                 return {"ok": True, "message": "Full library refresh initiated successfully."}
@@ -115,12 +114,11 @@ def refresh_artist(plex_url, plex_token, section_id, plex_root, artist_name):
     
     params = urllib.parse.urlencode({
         "path": artist_path,
-        "X-Plex-Token": plex_token,
     })
     url = f"{plex_url}/library/sections/{section_id}/refresh?{params}"
     
     try:
-        req = urllib.request.Request(url, method="GET")
+        req = urllib.request.Request(url, method="GET", headers={"X-Plex-Token": plex_token})
         with urllib.request.urlopen(req, timeout=15) as resp:
             return {"ok": resp.status == 200, "artist": artist_name, "path": artist_path, "status": resp.status}
     except Exception as e:

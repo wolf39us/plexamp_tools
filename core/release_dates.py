@@ -980,14 +980,22 @@ def audit_library_albums(
     apply=False,
     progress_cb=None,
     cross_check_original_dates=True,
-    cancel_cb=None,
+    cancel_cb=None, entries=None, full_rescan=False,
 ):
     """
     Audit library for split releases and remaster date jumps.
     Optionally resolves canonical metadata and applies updates with backups.
     """
     conn = init_db(db_path)
-    album_dirs = scan_library(music_dir, target_artist=target_artist, target_album=target_album)
+    if entries is None:
+        album_dirs = scan_library(music_dir, target_artist=target_artist, target_album=target_album)
+    else:
+        album_dirs = [Path(p) for p, _, names in entries if any(Path(n).suffix.lower() in AUDIO_EXTENSIONS for n in names)
+                      and not any(part.startswith(".") for part in Path(p).relative_to(music_dir).parts)]
+        conn.execute("CREATE TABLE IF NOT EXISTS audit_index(path TEXT PRIMARY KEY, signature TEXT, data TEXT)")
+        if full_rescan:
+            conn.execute("DELETE FROM audit_index")
+            conn.commit()
     all_total = len(album_dirs)
     ignored_paths = {
         str(Path(item["album_path"]).resolve())
@@ -1007,7 +1015,19 @@ def audit_library_albums(
     for idx, ad in enumerate(album_dirs):
         if cancel_cb:
             cancel_cb()
-        info = scan_album(ad)
+        if entries is None:
+            info = scan_album(ad)
+        else:
+            from core.album_genres import _audio_files, _folder_signature
+            signature = _folder_signature(_audio_files(ad))
+            saved = conn.execute("SELECT data FROM audit_index WHERE path=? AND signature=?", (str(ad), signature)).fetchone()
+            if saved:
+                info = json.loads(saved[0])
+            else:
+                info = scan_album(ad)
+                conn.execute("INSERT OR REPLACE INTO audit_index VALUES(?,?,?)", (str(ad), signature, json.dumps(info)))
+                if idx % 100 == 0:
+                    conn.commit()
         if not info:
             continue
 
@@ -1073,6 +1093,8 @@ def audit_library_albums(
                 "current_album": f"{info['artist']} - {info['album']}",
             })
 
+    conn.commit()
+    conn.close()
     return {
         "total_albums": all_total,
         "clean_albums": clean_count,
@@ -1146,7 +1168,7 @@ def apply_canonical_metadata(album_dir, canonical_data, music_dir, backup_dir, d
 
     audio_files = []
     for f in sorted(album_p.iterdir()):
-        if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS:
+        if not f.is_symlink() and f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS:
             audio_files.append(f)
 
     if not audio_files:
@@ -1368,7 +1390,7 @@ def restore_album_backups(album_dir, db_conn):
     restored = 0
     failed = 0
     for bid, fp, bp in rows:
-        if restore_file_tags(fp, bp):
+        if Path(fp).resolve().parent == Path(album_p) and not Path(fp).is_symlink() and restore_file_tags(fp, bp):
             db_conn.execute("UPDATE tag_backups SET status = 'RESTORED' WHERE id = ?", (bid,))
             restored += 1
         else:

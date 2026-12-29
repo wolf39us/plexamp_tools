@@ -95,7 +95,7 @@ def _genre_pages(config, section_id, media_type=None):
                 yield _name(title)
 
 
-def fetch_catalog(config, progress=None):
+def fetch_catalog(config, progress=None, track_pages=None):
     """Combine the genre filters with Genre tags on every returned music item."""
     sections = _container(config, "/library/sections").get("Directory", [])
     music = [s for s in sections if s.get("type") == "artist"]
@@ -134,6 +134,8 @@ def fetch_catalog(config, progress=None):
             try:
                 for items, start, total in _pages(config, f"/library/sections/{section_id}/all",
                                                   {"type": media_type}, "Metadata"):
+                    if media_type == 10 and track_pages is not None:
+                        track_pages.setdefault(section_id, []).append((items, start, total))
                     for item in items:
                         for genre in item.get("Genre", []):
                             name = genre.get("tag") or genre.get("title")
@@ -144,6 +146,8 @@ def fetch_catalog(config, progress=None):
             except urllib.error.HTTPError as error:
                 if error.code in (400, 404, 405, 422):
                     error.close()
+                    if media_type == 10 and track_pages is not None:
+                        track_pages.pop(section_id, None)
                     warnings.append(f"{section_name}: {label} metadata query is unavailable.")
                 else:
                     raise
@@ -249,8 +253,8 @@ def get_state(db_path):
                 "groups": sorted(groups.values(), key=lambda group: _key(group["primary"]))}
 
 
-def sync_catalog(db_path, config, progress=None):
-    result = fetch_catalog(config, progress)
+def sync_catalog(db_path, config, progress=None, track_pages=None):
+    result = fetch_catalog(config, progress) if track_pages is None else fetch_catalog(config, progress, track_pages)
     if progress:
         progress("Saving catalog")
     with _connect(db_path) as conn:
@@ -429,3 +433,33 @@ def collapse_details(values, rules, limit=3):
 
 def collapse_genres(values, rules, limit=3):
     return collapse_details(values, rules, limit)["genres"]
+
+
+def library_stats(config):
+    section_id = int(config["section_id"])
+    sections = _container(config, "/library/sections").get("Directory", [])
+    section = next((s for s in sections if str(s.get("key")) == str(section_id)
+                    and s.get("type") == "artist"), None)
+    if not section:
+        raise ValueError("Choose a music library in Settings")
+    stats = {"library": section.get("title", "Music")}
+    path = f"/library/sections/{section_id}/all"
+    for key, kind in (("artists", 8), ("albums", 9), ("tracks", 10)):
+        page = _container(config, path, {"type": kind, "X-Plex-Container-Start": 0,
+                                         "X-Plex-Container-Size": 1})
+        total = page.get("totalSize")
+        stats[key] = int(total) if total is not None else sum(
+            len(items) for items, _, _ in _pages(config, path, {"type": kind}, "Metadata"))
+    genres = set()
+    for kind in (None, 8, 9, 10):
+        try:
+            genres.update(name.casefold() for name in _genre_pages(config, section_id, kind))
+        except urllib.error.HTTPError as exc:
+            if kind is None or exc.code not in (400, 404, 405, 422):
+                raise
+            exc.close()
+            for items, _, _ in _pages(config, path, {"type": kind}, "Metadata"):
+                genres.update(str(g.get("tag") or g.get("title")).strip().casefold()
+                              for item in items for g in item.get("Genre", []) if g.get("tag") or g.get("title"))
+    stats["genres"] = len(genres)
+    return stats

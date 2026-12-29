@@ -170,7 +170,7 @@ def read_audio_metadata(filepath):
         return None
 
 
-def scan_audio_library(music_dir, db_path, progress_cb=None, full_rescan=False):
+def scan_audio_library(music_dir, db_path, progress_cb=None, full_rescan=False, entries=None):
     """
     Scan music files and update the SQLite metadata cache.
 
@@ -188,7 +188,7 @@ def scan_audio_library(music_dir, db_path, progress_cb=None, full_rescan=False):
 
     # Discover files
     audio_files = []
-    for root, _, files in os.walk(music_path):
+    for root, _, files in entries if entries is not None else os.walk(music_path):
         for f in files:
             p = Path(root) / f
             if p.suffix.lower() in AUDIO_EXTENSIONS:
@@ -259,6 +259,8 @@ def scan_audio_library(music_dir, db_path, progress_cb=None, full_rescan=False):
                 "current_file": fp.name,
             })
 
+    stale = {row[0] for row in conn.execute("SELECT path FROM scan_cache")} - seen_paths
+    conn.executemany("DELETE FROM scan_cache WHERE path=?", ((p,) for p in stale))
     conn.commit()
     conn.close()
 
@@ -303,11 +305,11 @@ def get_duplicate_groups(db_path, config_options=None):
     flac_size_tolerance = config_options.get("flac_size_tolerance_mb", 5.0) * 1024 * 1024
 
     conn = init_db(db_path)
-    rows = conn.execute("SELECT metadata FROM scan_cache WHERE metadata IS NOT NULL").fetchall()
+    rows = conn.execute("SELECT metadata, size, mtime_ns FROM scan_cache WHERE metadata IS NOT NULL").fetchall()
     
     tracks = []
     track_stats = {}
-    for (m,) in rows:
+    for m, size, stamp in rows:
         try:
             d = json.loads(m)
             if d and "duration" in d and "path" in d:
@@ -320,6 +322,8 @@ def get_duplicate_groups(db_path, config_options=None):
                 except OSError:
                     continue
                 if not Path(path).is_file():
+                    continue
+                if (stat.st_size, stat.st_mtime_ns) != (size, stamp):
                     continue
                 tracks.append(d)
                 track_stats[path] = stat
@@ -420,14 +424,15 @@ def get_duplicate_groups(db_path, config_options=None):
     return enriched_groups
 
 
-def delete_duplicate_file(file_path, db_path):
+def delete_duplicate_file(file_path, db_path, cfg):
     """Safely delete one duplicate file and remove it from scan_cache."""
     p = Path(file_path)
     if not p.is_file():
         return {"ok": False, "error": f"File does not exist: {file_path}"}
 
     try:
-        p.unlink()
+        from core.library import remove
+        remove(cfg, p)
         conn = init_db(db_path)
         conn.execute("DELETE FROM scan_cache WHERE path = ?", (str(p),))
         conn.commit()

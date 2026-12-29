@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plexamp Music Toolkit</title>
-  <link rel="stylesheet" href="/style.css?v=20261220-playlist-rating-v1">
+  <title>Plexamp Toolbox</title>
+  <link rel="stylesheet" href="/style.css">
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/toolbox.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-playlistexport" viewBox="0 0 24 24"><path d="M3 4h12M3 9h8M3 14h5M16 9v11m-5-5 5 5 5-5"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z"/></symbol><symbol id="i-duplicates" viewBox="0 0 24 24"><path d="M8 8h13v13H8z M4 16H3V3h13v1"/></symbol><symbol id="i-genrecollapser" viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9z M8 8h.1"/></symbol><symbol id="i-albumgenres" viewBox="0 0 24 24"><path d="M5 3v10m0 4v4M12 3v4m0 4v10M19 3v10m0 4v4M2 15h6M9 9h6M16 15h6"/></symbol><symbol id="i-playlistmoods" viewBox="0 0 24 24"><path d="M3 5h11M3 10h8M3 15h5M18 16V6l4 2M18 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-playlistrating" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 5 1.5 7L12 18l-6.3 3.4 1.5-7-5.2-5 7-.8z"/></symbol><symbol id="i-playlistorganizer" viewBox="0 0 24 24"><path d="M3 6h10M3 12h8M3 18h6M18 4v16l-4-4m4 4 4-4"/></symbol><symbol id="i-audioid" viewBox="0 0 24 24"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 13h4v7H5a2 2 0 0 1-2-2z M21 13h-4v7h2a2 2 0 0 0 2-2z"/></symbol><symbol id="i-releasedates" viewBox="0 0 24 24"><path d="M3 5h18v16H3z M3 10h18M8 3v4M16 3v4M8 15h2"/></symbol><symbol id="i-sidecars" viewBox="0 0 24 24"><path d="M4 21l-2-2 6-10 8 8-5 4zM12 13l9-10M6 21l3-4"/></symbol><symbol id="i-plex" viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6M3 14a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></symbol><symbol id="i-plexdups" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 12a6 6 0 0 1 6-6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l4 2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h10m4 0h4M3 12h4m4 0h10M3 18h10m4 0h4M15 4v4M9 10v4M15 16v4"/></symbol><symbol id="i-collapse" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM10 4v16m7-11-3 3 3 3"/></symbol><symbol id="i-artists" viewBox="0 0 24 24"><path d="M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2a8 5 0 0 1 16 0v2"/></symbol><symbol id="i-tracks" viewBox="0 0 24 24"><path d="M8 17V6l13-3v12M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7M14 10v7"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></symbol></svg>
   <div class="app-container">
     <!-- Left Navigation Bar -->
     <aside class="sidebar">
@@ -21,70 +23,66 @@
         </div>
         <div class="brand-text">
           <h2>Plexamp</h2>
-          <span>Music Toolkit</span>
+          <span>Toolbox</span>
         </div>
+        <button id="collapse" class="icon-action" title="Toggle sidebar" aria-label="Toggle sidebar"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-collapse"/></svg></button>
       </div>
 
       <nav class="nav-links">
-        <button class="nav-item active" data-tab="dashboard">
-          <span class="icon">📊</span>
+        <button class="nav-item active" title="Dashboard" data-tab="dashboard">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-dashboard"/></svg>
           <span class="label">Dashboard</span>
         </button>
-        <button class="nav-item" data-tab="duplicates" data-customize-sidebar="duplicates">
-          <span class="icon">👥</span>
+        <details class="category" open><summary>Library</summary><button class="nav-item" title="Duplicate Studio" data-tab="duplicates" data-customize-sidebar="duplicates">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-duplicates"/></svg>
           <span class="label">Duplicate Studio</span>
-          <span class="badge" id="dup-badge">0</span>
-        </button>
-        <button class="nav-item" data-tab="genrecollapser" data-customize-sidebar="genrecollapser">
-          <span class="icon">🗂️</span>
-          <span class="label">Genre Collapser</span>
-        </button>
-        <button class="nav-item" data-tab="albumgenres" data-customize-sidebar="albumgenres">
-          <span class="icon">🎚️</span>
-          <span class="label">Album Genres</span>
-        </button>
-        <button class="nav-item" data-tab="playlistrating" data-customize-sidebar="playlistrating">
-          <span class="icon">⭐</span>
-          <span class="label">Playlist Rating Cleanup</span>
-        </button>
-        <button class="nav-item" data-tab="playlistmoods" data-customize-sidebar="playlistmoods">
-          <span class="icon">🎵</span>
-          <span class="label">Playlist Moods</span>
-        </button>
-        <button class="nav-item" data-tab="playlistorganizer" data-customize-sidebar="playlistorganizer">
-          <span class="icon">🧰</span><span class="label">Playlist Organizer</span>
-        </button>
-        <button class="nav-item" data-tab="audioid" data-customize-sidebar="audioid">
-          <span class="icon">🎧</span>
+          <span class="badge" id="dup-badge">…</span>
+        </button><button class="nav-item" title="Audio Identification" data-tab="audioid" data-customize-sidebar="audioid">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-audioid"/></svg>
           <span class="label">Audio Identification</span>
-        </button>
-        <button class="nav-item" data-tab="releasedates" data-customize-sidebar="releasedates">
-          <span class="icon">📅</span>
-          <span class="label">Release Dates</span>
-        </button>
-        <button class="nav-item" data-tab="sidecars" data-customize-sidebar="sidecars">
-          <span class="icon">🧹</span>
+        </button><button class="nav-item" title="Orphans & Clean" data-tab="sidecars" data-customize-sidebar="sidecars">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sidecars"/></svg>
           <span class="label">Orphans & Clean</span>
-        </button>
-        <button class="nav-item" data-tab="plex" data-customize-sidebar="plex">
-          <span class="icon">🔄</span>
+        </button></details>
+        <details class="category" open><summary>Metadata</summary><button class="nav-item" title="Genre Collapser" data-tab="genrecollapser" data-customize-sidebar="genrecollapser">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-genrecollapser"/></svg>
+          <span class="label">Genre Collapser</span>
+        </button><button class="nav-item" title="Album Genres" data-tab="albumgenres" data-customize-sidebar="albumgenres">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-albumgenres"/></svg>
+          <span class="label">Album Genres</span>
+        </button><button class="nav-item" title="Release Dates" data-tab="releasedates" data-customize-sidebar="releasedates">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-releasedates"/></svg>
+          <span class="label">Release Dates</span>
+        </button></details>
+        <details class="category" open><summary>Playlists</summary><button class="nav-item" title="Playlist Rating Cleanup" data-tab="playlistrating" data-customize-sidebar="playlistrating">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistrating"/></svg>
+          <span class="label">Playlist Rating Cleanup</span>
+        </button><button class="nav-item" title="Playlist Moods" data-tab="playlistmoods" data-customize-sidebar="playlistmoods">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistmoods"/></svg>
+          <span class="label">Playlist Moods</span>
+        </button><button class="nav-item" title="Playlist Organizer" data-tab="playlistorganizer" data-customize-sidebar="playlistorganizer">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistorganizer"/></svg><span class="label">Playlist Organizer</span>
+        </button><button class="nav-item" title="Playlist Export" data-tab="playlistexport" data-customize-sidebar="playlistexport">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistexport"/></svg><span class="label">Playlist Export</span>
+        </button></details>
+        <details class="category" open><summary>Plex</summary><button class="nav-item" title="Plex Sync" data-tab="plex" data-customize-sidebar="plex">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg>
           <span class="label">Plex Sync</span>
-        </button>
-        <button class="nav-item" data-tab="plexdups" data-customize-sidebar="plexdups">
-          <span class="icon">📀</span>
+        </button><button class="nav-item" title="Plex Album Refresh" data-tab="plexdups" data-customize-sidebar="plexdups">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plexdups"/></svg>
           <span class="label">Plex Album Refresh</span>
-        </button>
-        <button class="nav-item" data-tab="history" data-customize-sidebar="history">
-          <span class="icon">📜</span>
+        </button></details>
+        <details class="category" open><summary>System</summary><button class="nav-item" title="Job History" data-tab="history" data-customize-sidebar="history">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg>
           <span class="label">Job History</span>
-        </button>
-        <button class="nav-item" data-tab="settings">
-          <span class="icon">⚙️</span>
+        </button><button class="nav-item" title="Settings" data-tab="settings">
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-settings"/></svg>
           <span class="label">Settings</span>
-        </button>
+        </button></details>
       </nav>
 
       <div class="sidebar-footer">
+        <button id="version" title="Release notes" class="plain"></button>
         <div class="status-indicator" id="plex-status-indicator">
           <span class="status-dot"></span>
           <span class="status-text">Checking Plex...</span>
@@ -101,11 +99,19 @@
           <p id="current-page-desc">Overview of your local music library and toolkit status</p>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-sm btn-gold" id="global-library-scan-btn" type="button">🔄 Global Full Scan</button>
-          <button class="btn btn-sm btn-secondary" id="restart-server-btn" type="button">↻ Restart Service</button>
-          <label class="checkbox-label debug-toggle" title="Include detailed per-file progress in job logs">
-            <input type="checkbox" id="global-debug-logging"> Verbose logs
-          </label>
+          <button class="btn btn-sm btn-primary" id="incremental"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Scan changes</button>
+          <details class="system"><summary class="btn btn-secondary btn-sm"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-settings"/></svg> System</summary>
+            <div class="menu">
+              <button class="btn btn-secondary" id="global-library-scan-btn">Global full scan</button>
+              <button class="btn btn-secondary" id="open-schedules">Scheduled jobs</button>
+              <button class="btn btn-secondary" id="setup-again">Setup wizard</button>
+              <button class="btn btn-secondary" id="open-bin">Recycle bin</button>
+              <label class="checkbox-label"><input type="checkbox" id="global-debug-logging"> Verbose logs</label>
+              <button class="btn btn-secondary" id="restart-server-btn">Restart Service</button>
+              <button class="btn btn-secondary" id="password-open">Change password</button>
+              <button class="btn btn-secondary" id="sign-out">Sign out</button>
+            </div>
+          </details>
           <div id="active-task-container" class="active-task-pill hidden">
             <div class="task-spinner"></div>
             <div class="task-info">
@@ -114,53 +120,32 @@
                 <div id="active-task-bar" style="width: 0%"></div>
               </div>
             </div>
-            <button id="view-task-log-btn" class="btn-icon" title="View Logs">📜</button>
+            <button id="view-task-log-btn" class="btn-icon" title="View Logs"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg></button>
             <button id="cancel-active-task-btn" class="btn btn-sm btn-danger" type="button">Cancel</button>
           </div>
         </div>
       </header>
+      <div id="progress" hidden></div>
+      <div id="index-line" hidden></div>
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-pane active">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-title">Music Library</span>
-              <span class="stat-icon">📁</span>
-            </div>
-            <div class="stat-value" id="dash-music-dir">/mnt/data/media/music</div>
-            <div class="stat-footer" id="dash-dir-status">Verifying path...</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-title">Duplicate Cache</span>
-              <span class="stat-icon">👥</span>
-            </div>
-            <div class="stat-value" id="dash-dup-count">0</div>
-            <div class="stat-footer">Cached track fingerprints</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-title">Plex Server</span>
-              <span class="stat-icon">📺</span>
-            </div>
-            <div class="stat-value" id="dash-plex-status">Connecting...</div>
-            <div class="stat-footer" id="dash-plex-url">http://...</div>
-          </div>
-        </div>
-
+        <div class="section-line"><h3>Plex library</h3><span class="text-muted" id="stats-info"></span>
+          <button class="plain" id="refresh-stats"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Refresh</button></div>
+        <div class="stats-grid"><div class="stat-card"><div class="stat-header">Artists<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-artists"/></svg></div><strong class="stat-value" id="count-artists">—</strong></div><div class="stat-card"><div class="stat-header">Albums<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plexdups"/></svg></div><strong class="stat-value" id="count-albums">—</strong></div><div class="stat-card"><div class="stat-header">Tracks<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tracks"/></svg></div><strong class="stat-value" id="count-tracks">—</strong></div><div class="stat-card"><div class="stat-header">Genres<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-genrecollapser"/></svg></div><strong class="stat-value" id="count-genres">—</strong></div></div>
+        <div class="section-line"><h3>Recent activity</h3><button class="plain" onclick="switchTab('history')">View job history →</button></div>
+        <div id="recent" class="card"></div>
         <h3 class="section-heading">Quick Actions</h3>
         <div class="actions-grid">
           <div class="action-card" data-dashboard-tool="libraryscan" onclick="startGlobalLibraryScan()">
-            <div class="action-icon">🔄</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg></div>
             <h4>Global Full Scan</h4>
             <p>Refresh the library data used by Duplicate Studio, Album Genres, Genre Collapser, Release Dates, and Orphan Cleaner.</p>
             <div class="action-meta"><span class="last-run-badge" id="dash-last-run-libraryscan">Last run: Never</span></div>
             <button class="btn btn-primary">Scan Library</button>
           </div>
           <div class="action-card" data-dashboard-tool="duplicates" onclick="switchTab('duplicates')">
-            <div class="action-icon">👥</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-duplicates"/></svg></div>
             <h4>Duplicate Studio</h4>
             <p>Review side-by-side matches with audio preview, keep decisions, or safe deletions.</p>
             <div class="action-meta">
@@ -169,48 +154,54 @@
             <button class="btn btn-primary">Open Studio</button>
           </div>
           <div class="action-card" data-dashboard-tool="genrecollapser" onclick="switchTab('genrecollapser')">
-            <div class="action-icon">🗂️</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-genrecollapser"/></svg></div>
             <h4>Genre Collapser</h4>
             <p>Map duplicate and related genre names, then review and update track genre tags.</p>
             <div class="action-meta"><span class="last-run-badge">Review genre mappings and tracks</span></div>
             <button class="btn btn-primary">Open Genre Collapser</button>
           </div>
           <div class="action-card" data-dashboard-tool="albumgenres" onclick="switchTab('albumgenres')">
-            <div class="action-icon">🎚️</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-albumgenres"/></svg></div>
             <h4>Album Genres</h4>
             <p>Set primary genre, subgenre, and style across an album’s tracks in order.</p>
             <div class="action-meta"><span class="last-run-badge">Review pending and completed albums</span></div>
             <button class="btn btn-primary">Open Album Genres</button>
           </div>
           <div class="action-card" data-dashboard-tool="playlistrating" onclick="switchTab('playlistrating')">
-            <div class="action-icon">⭐</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistrating"/></svg></div>
             <h4>Playlist Rating Cleanup</h4>
             <p>Preview and remove low-rated tracks from selected regular audio playlists.</p>
             <div class="action-meta"><span class="last-run-badge">Review a removal preview</span></div>
             <button class="btn btn-primary">Clean Playlists</button>
           </div>
           <div class="action-card" data-dashboard-tool="playlistmoods" onclick="switchTab('playlistmoods')">
-            <div class="action-icon">🎵</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistmoods"/></svg></div>
             <h4>Playlist Moods</h4>
             <p>Set or replace track moods for a regular audio playlist.</p>
             <div class="action-meta"><span class="last-run-badge">Choose a playlist to edit moods</span></div>
             <button class="btn btn-primary">Set Playlist Moods</button>
           </div>
           <div class="action-card" data-dashboard-tool="playlistorganizer" onclick="switchTab('playlistorganizer')">
-            <div class="action-icon">🧰</div><h4>Playlist Organizer</h4>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistorganizer"/></svg></div><h4>Playlist Organizer</h4>
             <p>Sort playlists, export M3U files, and find low bitrate tracks.</p>
             <div class="action-meta"><span class="last-run-badge">Choose a playlist action</span></div>
             <button class="btn btn-primary">Organize Playlists</button>
           </div>
+          <div class="action-card" data-dashboard-tool="playlistexport" onclick="switchTab('playlistexport')">
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistexport"/></svg></div><h4>Playlist Export</h4>
+            <p>Download playlists for another player or save a readable track list.</p>
+            <div class="action-meta"><span class="last-run-badge">M3U · M3U8 · CSV · TXT · JSON</span></div>
+            <button class="btn btn-primary">Export Playlists</button>
+          </div>
           <div class="action-card" data-dashboard-tool="audioid" onclick="switchTab('audioid')">
-            <div class="action-icon">🎧</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-audioid"/></svg></div>
             <h4>Audio Identification</h4>
             <p>Fingerprint an individual file with Shazam and review its suggested tags.</p>
             <div class="action-meta"><span class="last-run-badge">Choose a file to identify</span></div>
             <button class="btn btn-primary">Identify a Track</button>
           </div>
           <div class="action-card" data-dashboard-tool="releasedates" onclick="switchTab('releasedates')">
-            <div class="action-icon">📅</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-releasedates"/></svg></div>
             <h4>Canonical Release Dates</h4>
             <p>Resolve remaster date jumps and unify split MusicBrainz release IDs so Plexamp stays grouped.</p>
             <div class="action-meta">
@@ -219,7 +210,7 @@
             <button class="btn btn-primary">Fix Dates &amp; IDs</button>
           </div>
           <div class="action-card" data-dashboard-tool="sidecars" onclick="switchTab('sidecars')">
-            <div class="action-icon">🧹</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sidecars"/></svg></div>
             <h4>Orphan Cleaner</h4>
             <p>Find orphaned sidecars first, then scan and prune empty folders.</p>
             <div class="action-meta">
@@ -228,21 +219,21 @@
             <button class="btn btn-primary">Clean Files</button>
           </div>
           <div class="action-card" data-dashboard-tool="plexdups" onclick="switchTab('plexdups')">
-            <div class="action-icon">📀</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plexdups"/></svg></div>
             <h4>Plex Album Refresh</h4>
             <p>Refresh duplicate Plex albums after reviewing matching local folders.</p>
             <div class="action-meta"><span class="last-run-badge">Review duplicate albums</span></div>
             <button class="btn btn-primary">Refresh Albums</button>
           </div>
           <div class="action-card" data-dashboard-tool="history" onclick="switchTab('history')">
-            <div class="action-icon">📜</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg></div>
             <h4>Job History</h4>
             <p>Review completed jobs, logs, and recurring scans.</p>
             <div class="action-meta"><span class="last-run-badge">See recent tool activity</span></div>
             <button class="btn btn-primary">Open Job History</button>
           </div>
           <div class="action-card" data-dashboard-tool="plex" onclick="switchTab('plex')">
-            <div class="action-icon">🔄</div>
+            <div class="action-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg></div>
             <h4>Plex Quick Refresh</h4>
             <p>Trigger an incremental refresh of recently modified artists or full library scan.</p>
             <div class="action-meta">
@@ -259,7 +250,7 @@
         <div class="toolbar">
           <div class="toolbar-left">
             <button class="btn btn-gold" id="btn-scan-duplicates" type="button">
-              <span>🔍</span> Incremental Scan
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg></span> Incremental Scan
             </button>
             <button class="btn btn-secondary" id="btn-full-scan-duplicates" type="button">
               Global Full Scan
@@ -276,7 +267,7 @@
             <input type="text" id="dup-search" placeholder="Search artist or title..." class="input-search">
           </div>
           <div class="toolbar-right">
-            <span class="last-run-pill" id="last-run-pill-duplicates">🕒 Last run: Never</span>
+            <span class="last-run-pill" id="last-run-pill-duplicates"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> Last run: Never</span>
             <span class="counter" id="dup-groups-counter">Loading candidate groups...</span>
           </div>
         </div>
@@ -288,7 +279,11 @@
       </section>
 
       <section id="tab-genrecollapser" class="tab-pane">
-        <div class="gc-panel">
+        <div id="gc-tabs" class="button-row"><button data-pane="overview" class="btn btn-secondary">Overview</button><button data-pane="mappings" class="btn btn-secondary">Mappings</button><button data-pane="tracks" class="btn btn-secondary">Track Review</button><button data-pane="backups" class="btn btn-secondary">Backups</button></div>
+          <p id="gc-feedback" class="text-muted" aria-live="polite"></p>
+        <p id="gc-track-status" class="text-muted" aria-live="polite"></p>
+        <div id="gc-overview" data-panel="overview"></div>
+        <div class="gc-panel" data-panel="overview">
           <h3>Plex genre catalog</h3>
           <p class="text-muted">Scan every Plex music library and its artist, album, and track genres. Select source names and map them to one or more primary genres. Matching ignores capitalization.</p>
           <div class="collapser-toolbar">
@@ -304,6 +299,9 @@
             </label>
             <button class="btn btn-secondary" type="submit">Save limit</button>
           </form>
+        </div>
+        <div class="gc-panel" data-panel="mappings">
+          <h3>Map source genres</h3>
           <div class="collapser-toolbar">
             <input class="input-search" id="gc-search" type="search" placeholder="Search genres…" aria-label="Search genres">
             <select class="input-search" id="gc-filter" aria-label="Filter genres">
@@ -327,9 +325,9 @@
             <datalist id="gc-subgenre-options"></datalist>
             <button class="btn btn-primary" id="gc-save" type="submit" disabled>Save selected mappings</button>
           </form>
-          <p id="gc-feedback" class="text-muted" aria-live="polite"></p>
+
         </div>
-        <div class="gc-panel">
+        <div class="gc-panel" data-panel="mappings">
           <div class="collapser-toolbar">
             <h3>Saved mappings</h3>
             <div class="collapser-toolbar">
@@ -351,12 +349,12 @@
             </table>
           </div>
         </div>
-        <div class="gc-panel">
+        <div class="gc-panel" data-panel="overview">
           <h3>Collapsed catalog</h3>
-          <p class="text-muted">Preview the primary genres and their assigned subgenres from your saved mappings.</p>
+          <p class="text-muted">Expand a primary genre to see its sources. Drag a source onto a different primary to preview a move.</p>
           <div class="gc-catalog" id="gc-groups"></div>
         </div>
-        <div class="gc-panel">
+        <div class="gc-panel" data-panel="mappings">
           <h3>Preview a genre list</h3>
           <p class="text-muted">Enter one genre per line to see the result. Unmapped genres stay in place and duplicate results are removed.</p>
           <textarea class="input-search gc-preview-input" id="gc-preview-input" rows="5" aria-label="Genres to preview" placeholder="East Coast Hip Hop&#10;hip-hop&#10;Jazz Rap"></textarea>
@@ -364,7 +362,7 @@
           <pre id="gc-preview-result" class="gc-preview-result" hidden></pre>
           <p class="text-muted">This editor creates rules only. It does not change Plex metadata or audio files.</p>
         </div>
-        <div class="gc-panel">
+        <div class="gc-panel" data-panel="tracks">
           <h3>Track genre editor</h3>
           <p class="text-muted">Review the highest-ranked genres across each track, approve them, then apply approved changes to local files. Applying saves the original genres for restoration.</p>
           <div class="collapser-toolbar">
@@ -382,7 +380,7 @@
             <span id="gc-track-count" class="counter"></span>
             <button class="btn btn-secondary" id="gc-track-next" type="button">Next</button>
           </div>
-          <p id="gc-track-status" class="text-muted" aria-live="polite"></p>
+
           <div class="collapser-toolbar">
             <button class="btn btn-secondary" id="gc-track-select" type="button">Select changed on page</button>
             <button class="btn btn-secondary" id="gc-track-approved" type="button">Select approved on page</button>
@@ -397,6 +395,14 @@
               <thead><tr><th>Select</th><th>Track</th><th>Current file genres</th><th>Proposed genres</th></tr></thead>
               <tbody id="gc-track-rows"></tbody>
             </table>
+          </div>
+        </div>
+        <div class="gc-panel" data-panel="backups">
+          <h3>Genre-only restore</h3>
+          <p class="text-muted">Restore original genre values. Other tags stay intact.</p>
+          <div class="collapser-toolbar">
+            <label>Album or artist edit <select id="album-batches"></select></label>
+            <button class="btn btn-secondary" id="album-restore">Restore album genres</button>
           </div>
           <div class="collapser-toolbar">
             <label>Backup batch
@@ -413,7 +419,7 @@
             <p>Choose an album folder, then set its primary genre, subgenre, and style. Applying writes the non-empty values to every FLAC, MP3, and M4A file in that folder in the order shown.</p>
             <div class="toolbar album-genre-toolbar">
               <input id="album-genre-search" class="input-search" type="search" placeholder="Search album or artist...">
-              <button class="btn btn-secondary" id="btn-refresh-albums">↻ Incremental scan</button>
+              <button class="btn btn-secondary" id="btn-refresh-albums"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Incremental scan</button>
               <span id="album-genre-count" class="counter">Loading albums…</span>
             </div>
             <div class="album-genre-editor">
@@ -466,7 +472,7 @@
               <input id="playlist-rating-threshold" class="input-search" type="number" min="0" max="5" step="0.5" value="2">
             </div>
             <div class="toolbar">
-              <button class="btn btn-secondary" id="playlist-rating-refresh" type="button">↻ Load playlists</button>
+              <button class="btn btn-secondary" id="playlist-rating-refresh" type="button"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Load playlists</button>
               <span class="counter" id="playlist-rating-count"></span>
             </div>
             <div id="playlist-rating-list" class="playlist-rating-list"></div>
@@ -486,7 +492,7 @@
             <h3>Set Track Moods from a Playlist</h3>
             <p>Choose a regular Plex audio playlist and apply moods to its tracks. Smart playlists are excluded. Changes are saved in Plex metadata.</p>
             <div class="toolbar">
-              <button class="btn btn-secondary" id="playlist-moods-refresh">↻ Load playlists</button>
+              <button class="btn btn-secondary" id="playlist-moods-refresh"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Load playlists</button>
               <span class="counter" id="playlist-moods-count"></span>
             </div>
             <div class="form-group">
@@ -515,11 +521,41 @@
         </div>
       </section>
 
+      <section id="tab-playlistexport" class="tab-pane">
+        <div class="export-grid">
+          <div class="gc-panel">
+            <div class="section-line"><h3>Audio playlists</h3><button class="plain" id="export-refresh">Refresh</button></div>
+            <input id="export-search" class="input-search" type="search" placeholder="Search playlists" aria-label="Search playlists">
+            <div class="section-line"><button class="plain" id="export-all">Select visible</button><button class="plain" id="export-clear">Clear selection</button></div>
+            <div id="export-list" aria-label="Available playlists"></div>
+          </div>
+          <div class="gc-panel">
+            <h3>Download options</h3>
+            <label>Format<select id="export-format" class="input-search">
+              <option value="m3u">M3U · Extended playlist</option>
+              <option value="m3u8">M3U8 · UTF-8 playlist</option>
+              <option value="csv">CSV · Spreadsheet</option>
+              <option value="txt">TXT · Artist and title</option>
+              <option value="json">JSON · Structured track data</option>
+            </select></label>
+            <label id="export-path-label">File paths<select id="export-paths" class="input-search">
+              <option value="none">Omit paths</option>
+              <option value="plex">As reported by Plex</option>
+              <option value="relative">Relative to music root</option>
+              <option value="host">Mapped to Host Root</option>
+            </select></label>
+            <p id="export-help" class="text-muted"></p>
+            <p id="export-summary"></p>
+            <button class="btn btn-gold" id="export-download" disabled>Download</button>
+            <p id="export-feedback" role="status" class="text-muted"></p>
+          </div>
+        </div>
+      </section>
       <section id="tab-playlistorganizer" class="tab-pane">
         <div class="card card-banner"><div class="card-body">
           <h3>Plex Playlist Organizer</h3>
           <p>Sort or quality-upgrade regular playlists, export M3U files, and scan for low bitrate tracks. Uses the Plex URL and token saved in Settings.</p>
-          <div class="toolbar"><button class="btn btn-secondary" id="playlist-organizer-refresh" type="button">↻ Load playlists</button><span class="counter" id="playlist-organizer-count"></span></div>
+          <div class="toolbar"><button class="btn btn-secondary" id="playlist-organizer-refresh" type="button"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Load playlists</button><span class="counter" id="playlist-organizer-count"></span></div>
           <div class="form-group"><label for="playlist-organizer-select">Playlist</label><select class="input-search" id="playlist-organizer-select"><option value="">Select a playlist</option></select></div>
           <div class="form-group"><label for="playlist-organizer-action">Action</label><select class="input-search" id="playlist-organizer-action"><option value="sort">Sort playlist</option><option value="upgrade">Upgrade low quality playlist tracks</option><option value="export">Export M3U</option><option value="bitrate">Find low bitrate tracks</option></select></div>
           <div id="playlist-organizer-sort-fields" class="toolbar">
@@ -539,7 +575,7 @@
           <p>List file paths without analyzing audio, then identify one selected file against Shazam. Review any tag differences and proposed values before applying them.</p>
           <div class="toolbar">
             <div class="toolbar-left">
-              <button class="btn btn-secondary" id="btn-refresh-audioid-files">↻ Refresh File List</button>
+              <button class="btn btn-secondary" id="btn-refresh-audioid-files"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg> Refresh File List</button>
               <input id="audioid-search" class="input-search" type="search" placeholder="Filter by file path...">
             </div>
             <span id="audioid-counter" class="counter">Loading file paths…</span>
@@ -559,10 +595,10 @@
         <div class="toolbar">
           <div class="toolbar-left">
             <button class="btn btn-gold" id="btn-scan-releasedates">
-              <span>🔍</span> Analyze Releases (Dry Run)
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg></span> Analyze Releases (Dry Run)
             </button>
             <button class="btn btn-primary" id="btn-apply-all-releasedates" disabled>
-              <span>⚡</span> Apply Canonical Tags to All Issues
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg></span> Apply Canonical Tags to All Issues
             </button>
             <div class="filter-group">
               <label>Provider:</label>
@@ -579,14 +615,14 @@
             <input type="text" id="rd-filter-artist" placeholder="Filter by artist..." class="input-search" style="width: 140px;">
             <input type="text" id="rd-filter-album" placeholder="Filter by album..." class="input-search" style="width: 140px;">
             <button class="btn btn-secondary" id="btn-view-rd-backups">
-              <span>📦</span> Backups
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-folder"/></svg></span> Backups
             </button>
             <button class="btn btn-secondary" id="btn-view-rd-ignored">
               Ignored
             </button>
           </div>
           <div class="toolbar-right">
-            <span class="last-run-pill" id="last-run-pill-releasedates">🕒 Last run: Never</span>
+            <span class="last-run-pill" id="last-run-pill-releasedates"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> Last run: Never</span>
             <span class="counter" id="rd-counter">Ready to analyze</span>
           </div>
         </div>
@@ -595,7 +631,7 @@
           <div class="stat-card">
             <div class="stat-header">
               <span class="stat-title">Scanned Albums</span>
-              <span class="stat-icon">📂</span>
+              <span class="stat-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-folder"/></svg></span>
             </div>
             <div class="stat-value" id="rd-stat-scanned">0</div>
             <div class="stat-footer">Total album folders scanned</div>
@@ -603,7 +639,7 @@
           <div class="stat-card">
             <div class="stat-header">
               <span class="stat-title">Issue Albums</span>
-              <span class="stat-icon">⚠️</span>
+              <span class="stat-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg></span>
             </div>
             <div class="stat-value" id="rd-stat-issues">0</div>
             <div class="stat-footer">Remaster jumps or split MBIDs</div>
@@ -611,7 +647,7 @@
           <div class="stat-card">
             <div class="stat-header">
               <span class="stat-title">Date Mismatches</span>
-              <span class="stat-icon">🗓️</span>
+              <span class="stat-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-releasedates"/></svg></span>
             </div>
             <div class="stat-value" id="rd-stat-dates">0</div>
             <div class="stat-footer">Later remaster / rerelease dates</div>
@@ -619,7 +655,7 @@
           <div class="stat-card">
             <div class="stat-header">
               <span class="stat-title">Split MBID Releases</span>
-              <span class="stat-icon">🔀</span>
+              <span class="stat-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-playlistorganizer"/></svg></span>
             </div>
             <div class="stat-value" id="rd-stat-splits">0</div>
             <div class="stat-footer">Multiple release IDs per album</div>
@@ -652,7 +688,7 @@
         <div id="rd-backups-modal" class="modal-overlay hidden">
           <div class="modal-window">
             <div class="modal-header">
-              <h3>📦 Pre-Modification Tag Backups</h3>
+              <h3><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-folder"/></svg> Pre-Modification Tag Backups</h3>
               <button class="modal-close" id="btn-close-rd-backups">&times;</button>
             </div>
             <div class="modal-body">
@@ -691,17 +727,17 @@
         <div class="toolbar">
           <div class="toolbar-left">
             <button class="btn btn-gold" id="btn-scan-sidecars" type="button">
-              <span>🔍</span> Scan Sidecars
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg></span> Scan Sidecars
             </button>
             <button class="btn btn-danger" id="btn-delete-selected-orphans" type="button" disabled>
-              <span>🗑️</span> Delete Selected Orphans
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-trash"/></svg></span> Delete Selected Orphans
             </button>
             <button class="btn btn-secondary" id="btn-delete-empty-dirs" type="button" disabled>
-              <span>📁</span> Prune Empty Folders
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-folder"/></svg></span> Prune Empty Folders
             </button>
           </div>
           <div class="toolbar-right">
-            <span class="last-run-pill" id="last-run-pill-sidecars">🕒 Last run: Never</span>
+            <span class="last-run-pill" id="last-run-pill-sidecars"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> Last run: Never</span>
             <span class="counter" id="sidecars-counter">Ready to scan</span>
           </div>
         </div>
@@ -748,7 +784,7 @@
       <section id="tab-plex" class="tab-pane">
         <div class="toolbar mb-3">
           <div class="toolbar-right ml-auto">
-            <span class="last-run-pill" id="last-run-pill-plex">🕒 Last run: Never</span>
+            <span class="last-run-pill" id="last-run-pill-plex"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-history"/></svg> Last run: Never</span>
           </div>
         </div>
         <div class="plex-grid">
@@ -766,7 +802,7 @@
                 </div>
               </div>
               <button class="btn btn-gold" id="btn-plex-refresh-recent">
-                <span>⚡</span> Scan &amp; Refresh Recent Music
+                <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg></span> Scan &amp; Refresh Recent Music
               </button>
             </div>
           </div>
@@ -782,7 +818,7 @@
                 <strong>Server:</strong> <span id="plex-display-url"></span>
               </div>
               <button class="btn btn-secondary" id="btn-plex-refresh-full">
-                <span>🔄</span> Start Full Library Refresh
+                <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg></span> Start Full Library Refresh
               </button>
             </div>
           </div>
@@ -824,6 +860,8 @@
       <!-- TAB 7: SETTINGS -->
       <section id="tab-settings" class="tab-pane">
         <div class="settings-container">
+          <div class="card"><div class="card-body"><label class="checkbox-label"><input type="checkbox" id="recycle"> Move deleted music and sidecars to the recycle bin</label>
+          <p class="help-text">Files move to .plexamp-trash beside your music folder. Restore them from System. Empty folders are removed directly.</p></div></div>
           <div class="card">
             <div class="card-header">
               <h3>Paths &amp; Library Configuration</h3>
@@ -831,13 +869,13 @@
             <div class="card-body">
               <div class="form-group">
                 <label>Music Library Path on this machine:</label>
-                <input type="text" id="cfg-music-dir" class="form-control" value="/mnt/data/media/music">
+                <input type="text" id="cfg-music-dir" class="form-control" value="/data/media/music">
                 <span class="help-text">Local mount point where your music tracks reside.</span>
               </div>
 
               <div class="form-group">
                 <label>Host Root (used by scanner):</label>
-                <input type="text" id="cfg-host-root" class="form-control" value="/mnt/data/media/music/">
+                <input type="text" id="cfg-host-root" class="form-control" value="/data/media/music/">
               </div>
               <div class="form-group">
                 <label>Duplicate album archive path:</label>
@@ -961,24 +999,20 @@
       <!-- TAB 7: JOB HISTORY -->
       <section id="tab-history" class="tab-pane">
         <div class="card schedule-card">
-          <div class="card-header"><h3>Recurring Scans</h3></div>
+          <div class="card-header"><h3>Scheduled jobs</h3></div>
           <div class="card-body">
             <form id="schedule-form" class="button-row">
               <label>Scan
-                <select id="schedule-tool">
-                  <option value="duplicates">Duplicate scan</option>
-                  <option value="releasedates">Release date analysis</option>
-                  <option value="sidecars">Orphan and sidecar scan</option>
-                  <option value="plex_recent">Plex incremental sync</option>
-                </select>
+                <select id="schedule-tool" required></select>
               </label>
-              <label>Every
-                <input id="schedule-interval-hours" type="number" min="1" max="720" value="24" required>
-                hours
-              </label>
+              <label>Timing<select id="timing"><option value="interval">Interval</option><option value="cron">Cron · UTC</option></select></label>
+              <label id="hours-label">Every <input id="schedule-interval-hours" type="number" min="1" max="720" value="24" required> hours</label>
+              <label hidden id="cron-label">Cron <input id="cron" class="input-search" placeholder="0 3 * * 0" maxlength="128" disabled></label>
               <label class="checkbox-label"><input id="schedule-debug" type="checkbox"> Verbose logs</label>
-              <button class="btn btn-primary" type="submit">Add Schedule</button>
+              <button class="btn btn-primary" type="submit" id="save-schedule">Add Schedule</button>
+              <button class="btn btn-secondary" type="reset">Reset</button>
             </form>
+            <p class="text-muted">Cron uses UTC minutes, hours, day of month, month and weekday. For Sundays at 03:00 UTC use <code>0 3 * * 0</code>. Run times below use your browser’s local time. Playlist and duplicate reports are read-only.</p>
             <div class="table-wrapper schedule-table-wrapper">
               <table class="data-table">
                 <thead><tr><th>Scan</th><th>Interval</th><th>Next Run</th><th>Last Run</th><th>Status</th><th>Actions</th></tr></thead>
@@ -1002,10 +1036,10 @@
               </select>
             </div>
             <button class="btn btn-secondary" id="btn-refresh-history">
-              <span>🔄</span> Refresh
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plex"/></svg></span> Refresh
             </button>
             <button class="btn btn-danger" id="btn-clear-history">
-              <span>🗑️</span> Clear History
+              <span><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-trash"/></svg></span> Clear History
             </button>
           </div>
           <div class="toolbar-right">
@@ -1058,6 +1092,38 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container"></div>
 
-  <script src="/app.js?v=20261220-duplicate-full-rescan-v1"></script>
+  <dialog id="password-dialog">
+    <form class="sheet" id="password-form" method="post">
+      <h2>Change password</h2>
+      <label>Current password<input type="password" autocomplete="current-password" id="password-current" required></label>
+      <label>New password<input type="password" autocomplete="new-password" id="password-new" required minlength="6" maxlength="512"></label>
+      <label>Confirm new password<input type="password" autocomplete="new-password" id="password-repeat" required></label>
+      <p>Use at least six characters. Numbers alone are allowed. Saving signs out your other sessions.</p>
+      <p role="alert" id="password-message"></p>
+      <div class="button-row"><button type="button" class="btn btn-secondary" id="password-cancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Save password</button></div>
+    </form>
+  </dialog>
+  <dialog id="wizard"><form class="sheet" id="setup">
+    <span class="eyebrow">Plexamp Toolbox · Step 2 of 2</span><h2>Connect your music</h2>
+    <label>Music folder on this server<input id="setup-dir" required></label>
+    <label>Music folder as seen by Plex<input id="setup-root" required></label>
+    <label>Plex server URL<input id="setup-url" type="url" placeholder="http://plex:32400"></label>
+    <label>Plex token<input id="setup-token" type="password" autocomplete="off"></label>
+    <div class="button-row"><button type="button" id="connect" class="btn btn-secondary">Find music libraries</button><select id="libraries" aria-label="Plex music library"></select></div>
+    <p id="diagnostics"></p>
+    <label class="checkbox-label"><input type="checkbox" id="setup-scan"> Run the first library scan now</label>
+    <p role="alert" id="setup-error"></p>
+    <div class="button-row"><button class="btn btn-primary">Save and finish</button><button type="button" class="btn btn-secondary" id="skip">Keep existing settings</button></div>
+  </form></dialog>
+  <dialog id="removal"><form class="sheet" method="dialog">
+    <h2 id="remove-heading"></h2><p id="remove-message"></p>
+    <div class="button-row"><button class="btn btn-secondary" autofocus value="cancel">Cancel</button>
+    <button class="btn btn-danger" id="remove-confirm" value="remove">Delete permanently</button></div>
+  </form></dialog>
+  <dialog id="info"><div class="sheet"><h2 id="info-title"></h2><div id="info-content"></div><button class="btn btn-secondary" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+  <script src="/app.js"></script>
+  <script src="/toolbox.js"></script>
+  <script src="/playlist-export.js"></script>
 </body>
 </html>

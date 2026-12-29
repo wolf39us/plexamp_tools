@@ -1,5 +1,5 @@
 /**
- * Plexamp Music Toolkit - Frontend Application
+ * Plexamp Toolbox - Frontend Application
  */
 
 let currentTab = 'dashboard';
@@ -23,7 +23,7 @@ const uiSidebarItems = [
   ['duplicates', 'Duplicate Studio'],
   ['genrecollapser', 'Genre Collapser'], ['albumgenres', 'Album Genres'],
   ['playlistrating', 'Playlist Rating Cleanup'], ['playlistmoods', 'Playlist Moods'],
-  ['playlistorganizer', 'Playlist Organizer'],
+  ['playlistorganizer', 'Playlist Organizer'], ['playlistexport', 'Playlist Export'],
   ['audioid', 'Audio Identification'],
   ['releasedates', 'Release Dates'], ['sidecars', 'Orphans & Clean'],
   ['plex', 'Plex Sync'], ['plexdups', 'Plex Album Refresh'], ['history', 'Job History']
@@ -32,7 +32,7 @@ const uiDashboardItems = [
   ['libraryscan', 'Global Full Scan'], ['duplicates', 'Duplicate Studio'],
   ['genrecollapser', 'Genre Collapser'], ['albumgenres', 'Album Genres'],
   ['playlistrating', 'Playlist Rating Cleanup'], ['playlistmoods', 'Playlist Moods'],
-  ['playlistorganizer', 'Playlist Organizer'],
+  ['playlistorganizer', 'Playlist Organizer'], ['playlistexport', 'Playlist Export'],
   ['audioid', 'Audio Identification'],
   ['releasedates', 'Release Dates'], ['sidecars', 'Orphans & Clean'],
   ['plex', 'Plex Sync'], ['plexdups', 'Plex Album Refresh'], ['history', 'Job History']
@@ -56,13 +56,12 @@ document.addEventListener('DOMContentLoaded', () => {
   initPlex();
   initPlexDuplicateRefresh();
   initHistory();
-  initSettings();
+  const settingsReady = initSettings();
   initModal();
   initDebugLogging();
   initServiceControls();
 
-  // Load initial status
-  loadSystemStatus();
+  settingsReady.then(initToolbox);
   startTaskPolling();
 });
 
@@ -151,6 +150,8 @@ function initNavigation() {
 }
 
 function switchTab(tabId) {
+  if (!document.getElementById('tab-' + tabId)) tabId = 'dashboard';
+  navigateTool(tabId);
   currentTab = tabId;
   document.querySelectorAll('.nav-item').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tabId);
@@ -166,6 +167,7 @@ function switchTab(tabId) {
     albumgenres: ['Album Genres', 'Set ordered genre tags across each album’s audio files'],
     playlistrating: ['Playlist Rating Cleanup', 'Preview and remove low rated tracks from selected Plex playlists'],
     playlistmoods: ['Playlist Moods', 'Set Plex track moods using regular audio playlists'],
+    playlistexport: ['Playlist Export', 'Download a snapshot of your Plex audio playlists'],
     playlistorganizer: ['Playlist Organizer', 'Sort, export, and audit Plex playlists'],
     audioid: ['Audio Identification', 'Identify a selected track against Shazam’s music catalog'],
     releasedates: ['Canonical Release Dates', 'Resolve remaster date jumps and unify split MusicBrainz release IDs'],
@@ -182,7 +184,7 @@ function switchTab(tabId) {
   }
 
   // Load tab-specific data on activation
-  if (tabId === 'duplicates' && duplicateGroupsData.length === 0) {
+  if (tabId === 'duplicates') {
     loadDuplicateGroups();
   } else if (tabId === 'dashboard') {
     loadSystemStatus();
@@ -193,7 +195,9 @@ function switchTab(tabId) {
     loadSchedules();
   }
   if (tabId === 'genrecollapser') { loadGenreCollapser(); loadGenreTrackPage(); loadGenreTrackBackups(); }
-  if (tabId === 'albumgenres' && !albumGenreScanLoaded && !albumGenreScanInProgress) loadAlbumGenreCache();
+  if (tabId === 'albumgenres' && !albumGenreScanInProgress) loadAlbumGenreCache();
+  if (tabId === 'sidecars') loadOrphans();
+  if (tabId === 'playlistexport') loadExportPlaylists();
   if (tabId === 'playlistmoods') loadPlaylistMoods();
   if (tabId === 'playlistrating') loadPlaylistRatingCleanup();
   if (tabId === 'plexdups') loadPlexDuplicateStatus();
@@ -210,12 +214,14 @@ async function checkRunningTasks() {
     const res = await fetch('/api/tasks');
     const tasks = await res.json();
     const running = tasks.filter(t => t.status === 'running');
+    refreshFinishedJobs(tasks, activeTaskId);
+    showScanProgress(running.find(task => task.tool === 'libraryscan'));
     const albumScanTask = running.find(t => t.id.startsWith('albumgenres-scan-'));
     if (albumScanTask) updateAlbumGenreScanToast(albumScanTask);
 
     const banner = document.getElementById('active-task-container');
     if (running.length > 0) {
-      const current = running[0];
+      const current = running.find(task => task.id === activeTaskId) || running[0];
       activeTaskId = current.id;
       banner.classList.remove('hidden');
       document.getElementById('active-task-name').textContent = current.message || current.name;
@@ -231,10 +237,14 @@ async function checkRunningTasks() {
       }
     } else {
       banner.classList.add('hidden');
+      if (activeTaskId && !tasks.some(task => task.id === activeTaskId)) activeTaskId = null;
       if (activeTaskId) {
         // Just finished
         const finishedTaskId = activeTaskId;
-        const lastTask = tasks.find(t => t.id === activeTaskId);
+        const lastTask = await api('/api/tasks/' + encodeURIComponent(finishedTaskId));
+        recentActivity();
+        if (currentTab === 'history') loadSchedules();
+        if (lastTask.tool === 'libraryscan' && lastTask.status === 'error') { globalLibraryScanRunning=false; handleTaskFinished(lastTask); }
         if (lastTask && lastTask.status === 'completed') {
           updateModalWithTask(lastTask);
           if (lastTask.id.startsWith('library-scan-')) {
@@ -336,16 +346,20 @@ async function checkRunningTasks() {
 }
 
 function handleTaskFinished(task) {
+  if (currentTab === 'genrecollapser' && !gcTrackJob && !gcSyncTask) {
+    loadGenreCollapser();
+    loadGenreTrackPage();
+  }
   if (task.id.startsWith('library-scan-')) {
     duplicateGroupsData = [];
     loadDuplicateGroups();
     albumGenreScanLoaded = false;
     if (currentTab === 'albumgenres') loadAlbumGenreCache();
-    if (currentTab === 'genrecollapser') {
-      loadGenreCollapser();
-      loadGenreTrackPage();
-      loadGenreTrackBackups();
-    }
+    audioIdFileListLoaded = false;
+    emptyDirScanComplete = false;
+    emptyDirsData = [];
+    if (currentTab === 'audioid') loadAudioIdentificationFiles();
+    if (currentTab === 'sidecars') loadOrphans();
     loadLatestReleaseDatesResults();
     loadSystemStatus();
   } else if (task.id.startsWith('albumgenres-scan-')) {
@@ -454,7 +468,7 @@ async function loadAudioIdentificationFiles(force = false) {
   tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Listing audio file paths…</td></tr>';
   document.getElementById('audioid-counter').textContent = 'Listing files…';
   try {
-    const res = await fetch('/api/audioid/files');
+    const res = await fetch('/api/audioid/files' + (force ? '?refresh=1' : ''));
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
     audioIdentificationFiles = (data.files || []).map(path => ({ path, matches: null, error: '', loading: false, reviewingTags: false }));
@@ -485,6 +499,7 @@ async function identifyOneAudioFile(path) {
     item.scanStatus = item.differences.length ? 'different' : (item.matches.length ? 'match' : 'unmatched');
     item.reviewingTags = false;
     item.appliedBackup = '';
+    refreshEditedFiles();
   } catch (e) {
     item.error = e.message;
   } finally {
@@ -524,6 +539,7 @@ async function applyReviewedAudioTags(path) {
     item.appliedClearOtherTags = clearOtherTags;
     item.reviewingTags = false;
     renderAudioIdentificationFiles();
+    refreshEditedFiles();
     showToast(`Applied ${Object.keys(item.appliedTags).length} tag(s) from Shazam. Backup saved.`, 'success');
   } catch (error) {
     button.disabled = false;
@@ -544,6 +560,7 @@ async function restoreAudioTags(path) {
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
     item.appliedBackup = '';
+    refreshEditedFiles();
     item.appliedTags = null;
     item.appliedClearOtherTags = false;
     renderAudioIdentificationFiles();
@@ -609,13 +626,13 @@ function renderShazamTagReview(path, tags) {
   if (!fields.length) return '';
   const escapedPath = escapeHtml(path);
   const controls = fields.map(([key, value]) => `<label class="audioid-tag-field"><input type="checkbox" data-audioid-tag-enabled data-tag-key="${key}" ${key === 'GENRE' ? '' : 'checked'}><span>${key}</span><input type="text" data-audioid-tag-value="${key}" value="${escapeHtml(value)}" maxlength="512"></label>`).join('');
-  return `<div class="audioid-tag-review"><strong>Proposed values · Source: Shazam</strong><p class="text-muted">Choose and edit the fields to write. Genre is unchecked by default and is preserved from the file unless you select Genre. Other unselected tags are cleared when the option below is enabled. A backup is made first and can be restored with Undo.</p><label class="audioid-clear-tags"><input type="checkbox" data-audioid-clear-tags checked> Remove all other tags</label><div class="audioid-tag-fields">${controls}</div><button class="btn btn-sm btn-primary" data-audioid-apply-tags="${escapedPath}">Apply selected tags</button></div>`;
+  return `<div class="audioid-tag-review"><strong>Proposed values · Source: Shazam</strong><p class="text-muted">Choose and edit the fields to write. Genre is unchecked by default and is preserved from the file unless you select Genre. Other unselected tags are cleared when the option below is enabled. A backup is made first and can be restored with Undo.</p><label class="audioid-clear-tags"><input type="checkbox" data-audioid-clear-tags> Remove all other tags</label><div class="audioid-tag-fields">${controls}</div><button class="btn btn-sm btn-primary" data-audioid-apply-tags="${escapedPath}">Apply selected tags</button></div>`;
 }
 
 function initServiceControls() {
   const button = document.getElementById('restart-server-btn');
   button.addEventListener('click', async () => {
-    if (!confirm('Restart the Plexamp Music Toolkit service now? Any in-progress jobs will stop.')) return;
+    if (!confirm('Restart the Plexamp Toolbox service now? Any in-progress jobs will stop.')) return;
     button.disabled = true;
     button.textContent = 'Restarting…';
     try {
@@ -627,7 +644,7 @@ function initServiceControls() {
       for (let attempt = 0; attempt < 30; attempt++) {
         await new Promise(resolve => setTimeout(resolve, 500));
         try {
-          const health = await fetch('/api/status', { cache: 'no-store' });
+          const health = await fetch('/api/auth', { cache: 'no-store' });
           if (health.ok) {
             window.location.reload();
             return;
@@ -637,7 +654,7 @@ function initServiceControls() {
       throw new Error('The service did not come back within 15 seconds.');
     } catch (error) {
       button.disabled = false;
-      button.textContent = '↻ Restart Service';
+      button.textContent = 'Restart Service';
       showToast(`Could not restart service: ${error.message}`, 'error');
     }
   });
@@ -696,33 +713,10 @@ async function loadSystemStatus() {
     const res = await fetch('/api/status');
     const data = await res.json();
 
-    document.getElementById('dash-music-dir').textContent = data.music_dir;
-    document.getElementById('dash-dir-status').textContent = data.music_dir_exists ? '✓ Directory accessible' : '⚠️ Path not found';
-    document.getElementById('dash-dup-count').textContent = (data.duplicates_cache_count || 0).toLocaleString();
-    document.getElementById('dash-plex-url').textContent = data.plex_url || 'Not configured';
-
-    // Quick test of Plex
-    const plexIndicator = document.getElementById('plex-status-indicator');
-    const dashPlexStatus = document.getElementById('dash-plex-status');
-
-    if (data.plex_configured) {
-      const ptest = await fetch('/api/plex/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const pres = await ptest.json();
-      if (pres.ok) {
-        plexIndicator.className = 'status-indicator online';
-        plexIndicator.querySelector('.status-text').textContent = 'Plex Connected';
-        dashPlexStatus.textContent = 'Connected ✓';
-        dashPlexStatus.style.color = 'var(--accent-green)';
-      } else {
-        plexIndicator.className = 'status-indicator offline';
-        plexIndicator.querySelector('.status-text').textContent = 'Plex Offline';
-        dashPlexStatus.textContent = 'Unreachable';
-        dashPlexStatus.style.color = 'var(--accent-red)';
-      }
-    } else {
-      plexIndicator.className = 'status-indicator';
-      plexIndicator.querySelector('.status-text').textContent = 'Plex Not Configured';
-      dashPlexStatus.textContent = 'Configure in Settings';
+    displayStatus(data);
+    if (currentTab === 'dashboard') {
+      recentActivity();
+      refreshStats();
     }
     // Update last run badges
     if (data.last_runs) {
@@ -755,6 +749,9 @@ function updateLastRunBadges(lastRuns) {
 
   tools.forEach(t => {
     let job = lastRuns[t.key];
+    const shared = lastRuns.libraryscan;
+    if (['duplicates','sidecars','releasedates'].includes(t.key) && shared?.status === 'completed' &&
+        (!job || shared.started_at > job.started_at)) job = shared;
     if (!job && t.altKey && lastRuns[t.altKey]) {
       job = lastRuns[t.altKey];
     } else if (job && t.altKey && lastRuns[t.altKey]) {
@@ -768,19 +765,19 @@ function updateLastRunBadges(lastRuns) {
 
     if (job) {
       const timeStr = formatRelativeTime(job.started_at);
-      const statusIcon = job.status === 'completed' ? '✓' : (job.status === 'error' ? '✗' : '⚡');
+      const statusIcon = job.status === 'completed' ? '✓' : (job.status === 'error' ? '✗' : '…');
       const text = `Last run: ${timeStr} (${statusIcon})`;
       if (dashEl) {
         dashEl.textContent = text;
         dashEl.title = `${job.summary || ''} (${job.started_iso})`;
       }
       if (pillEl) {
-        pillEl.textContent = `🕒 Last run: ${timeStr} • ${job.summary || job.status}`;
+        pillEl.textContent = `Last run: ${timeStr} • ${job.summary || job.status}`;
         pillEl.title = `${job.tool_name} on ${job.started_iso}`;
       }
     } else {
       if (dashEl) dashEl.textContent = 'Last run: Never';
-      if (pillEl) pillEl.textContent = '🕒 Last run: Never';
+      if (pillEl) pillEl.textContent = 'Last run: Never';
     }
   });
 }
@@ -824,7 +821,7 @@ function startGlobalLibraryScan(alreadyConfirmed = false) {
   startGlobalLibraryScanJob();
 }
 
-async function startGlobalLibraryScanJob() {
+async function startGlobalLibraryScanJob(incremental = false) {
   const button = document.getElementById('global-library-scan-btn');
   const duplicateButton = document.getElementById('btn-full-scan-duplicates');
   button.disabled = true;
@@ -834,17 +831,17 @@ async function startGlobalLibraryScanJob() {
     const response = await fetch('/api/library/full-scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ debug: debugLoggingEnabled() })
+      body: JSON.stringify({ incremental, debug: debugLoggingEnabled() })
     });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || 'Could not start global library scan');
     globalLibraryScanRunning = true;
     duplicateGroupsData = [];
-    document.getElementById('dup-groups-counter').textContent = 'Global full scan running…';
+    document.getElementById('dup-groups-counter').textContent = 'Library scan running…';
     document.getElementById('duplicate-groups-container').innerHTML =
       '<div class="empty-state">Refreshing shared library indexes…</div>';
     activeTaskId = data.task_id;
-    showToast('Global full library scan started', 'info');
+    showToast(incremental ? 'Incremental scan started' : 'Full scan started', 'info');
   } catch (error) {
     button.disabled = false;
     duplicateButton.disabled = false;
@@ -872,6 +869,7 @@ async function loadDuplicateGroups() {
 }
 
 function renderDuplicates() {
+  document.getElementById('dup-badge').textContent = duplicateGroupsData.filter(group => !group.is_remembered).length;
   const filter = document.getElementById('dup-filter').value;
   const search = document.getElementById('dup-search').value.toLowerCase().trim();
   const container = document.getElementById('duplicate-groups-container');
@@ -957,11 +955,12 @@ function renderDuplicates() {
           </audio>
         </div>
         <div class="track-card-footer">
-          <button class="btn btn-sm btn-danger" onclick="deleteDuplicateTrack('${escapeHtml(track.path)}', '${group.group_id}')">
-            🗑️ Delete File #${idx + 1}
+          <button class="btn btn-sm btn-danger" data-remove-track>
+            Delete File #${idx + 1}
           </button>
         </div>
       `;
+      tcard.querySelector('[data-remove-track]').onclick = () => deleteDuplicateTrack(track.path, group.group_id);
       grid.appendChild(tcard);
     });
 
@@ -1010,28 +1009,18 @@ async function forgetDuplicateDecision(groupId) {
 }
 
 async function deleteDuplicateTrack(filePath, groupId) {
-  if (!confirm(`Are you sure you want to PERMANENTLY DELETE this file?\n\n${filePath}`)) {
-    return;
-  }
+  if (!await confirmRemoval('this duplicate', [filePath])) return;
   try {
     const res = await fetch('/api/duplicates/delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: filePath })
+      body: JSON.stringify({ path: filePath, confirmed:true, recycle:!!config.recycle, group_id:groupId, fingerprint:duplicateGroupsData.find(g => g.group_id === groupId)?.fingerprint })
     });
     const data = await res.json();
     if (data.ok) {
-      showToast('File deleted successfully', 'success');
-      // Update local model
-      const g = duplicateGroupsData.find(x => x.group_id === groupId);
-      if (g) {
-        g.tracks = g.tracks.filter(t => t.path !== filePath);
-        if (g.tracks.length <= 1) {
-          // No longer a duplicate group
-          duplicateGroupsData = duplicateGroupsData.filter(x => x.group_id !== groupId);
-        }
-      }
-      renderDuplicates();
+      audioIdFileListLoaded = false;
+      showToast('File removed', 'success');
+      await loadDuplicateGroups();
       loadSystemStatus();
     } else {
       showToast(`Delete failed: ${data.error}`, 'error');
@@ -1385,7 +1374,7 @@ async function applySelectedAlbumGenres() {
   const targetDescription = artistWide
     ? `all ${targetAlbums.length} album folder(s) by ${artist} (${targetTracks} tracks)`
     : `this album’s ${targetTracks} track(s)`;
-  if (!confirm(`Set ${genres.join(' → ')} on ${targetDescription}? A backup will be made for every file.`)) return;
+  if (!confirm(`Set ${genres.join(' → ')} on ${targetDescription}? Only original genre values will be backed up.`)) return;
   const button = document.getElementById('btn-apply-album-genres');
   const feedback = document.getElementById('album-genre-feedback');
   button.disabled = true;
@@ -1418,6 +1407,7 @@ async function applySelectedAlbumGenres() {
       item.uniform_genres = true;
     });
     renderAlbumGenreChoices();
+    refreshEditedFiles();
     document.getElementById('album-genre-done-select').value = albumDir;
     showSelectedAlbumGenres();
   } catch (error) {
@@ -1960,7 +1950,7 @@ function renderSidecars() {
   // Orphans
   if (orphanedSidecarsData.length === 0) {
     const message = sidecarScanComplete
-      ? 'No orphaned sidecars found. Checking for empty folders after this scan.'
+      ? 'No orphaned sidecars found. You can scan for empty folders now.'
       : 'Scan sidecars to find orphaned files.';
     tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${message}</td></tr>`;
   } else {
@@ -2007,34 +1997,34 @@ function updateSidecarActionButtons() {
   const btnDeleteDirs = document.getElementById('btn-delete-empty-dirs');
 
   btnDeleteOrphans.disabled = selectedCount === 0;
-  btnDeleteOrphans.textContent = `🗑️ Delete Selected Orphans (${selectedCount})`;
+  btnDeleteOrphans.textContent = `Delete Selected Orphans (${selectedCount})`;
 
   btnDeleteDirs.disabled = !emptyDirScanComplete || emptyDirsData.length === 0 || emptyDirScanBusy;
   btnDeleteDirs.textContent = emptyDirScanBusy
-    ? '📁 Checking Empty Folders…'
+    ? 'Checking Empty Folders…'
     : emptyDirScanComplete
-      ? `📁 Prune Empty Folders (${emptyDirsData.length})`
-      : '📁 Prune Empty Folders (after sidecars)';
+      ? `Prune Empty Folders (${emptyDirsData.length})`
+      : 'Prune Empty Folders (after sidecars)';
   const scanButton = document.getElementById('btn-scan-sidecars');
   scanButton.disabled = sidecarScanBusy || emptyDirScanBusy;
-  scanButton.innerHTML = `<span>🔍</span> ${emptyDirScanBusy
+  scanButton.innerHTML = `${emptyDirScanBusy
     ? 'Checking Empty Folders…'
     : sidecarScanComplete && orphanedSidecarsData.length === 0 && !emptyDirScanComplete
-      ? 'Retry Empty Folder Scan' : 'Scan Sidecars'}`;
+      ? 'Scan Empty Folders' : 'Scan Sidecars'}`;
 }
 
 async function deleteSelectedOrphans() {
   const selected = Array.from(document.querySelectorAll('.orphan-checkbox:checked')).map(cb => cb.value);
-  if (!confirm(`Are you sure you want to delete ${selected.length} orphaned sidecar files?`)) {
-    return;
-  }
+  if (!await confirmRemoval(selected.length + ' orphaned files', selected)) return;
   try {
     const res = await fetch('/api/sidecars/delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paths: selected })
+      body: JSON.stringify({ paths: selected, confirmed:true, recycle:!!config.recycle })
     });
     const data = await res.json();
+    if (!data.ok) throw Error(data.error);
+    if (data.errors?.length) showToast(data.errors[0].error, 'error');
     if (data.ok) {
       showToast(`Deleted ${data.deleted.length} orphaned files`, 'success');
       orphanedSidecarsData = orphanedSidecarsData.filter(x => !data.deleted.includes(x.path));
@@ -2045,28 +2035,29 @@ async function deleteSelectedOrphans() {
       }
     }
   } catch (e) {
-    showToast('Failed to delete orphans', 'error');
+    showToast(e.message, 'error');
   }
 }
 
 async function deleteEmptyFolders() {
-  if (!confirm(`Are you sure you want to remove ${emptyDirsData.length} empty directories?`)) {
-    return;
-  }
+  const dirs = [...emptyDirsData];
+  if (!await confirmRemoval(dirs.length + ' empty folders', dirs, true)) return;
   try {
     const res = await fetch('/api/sidecars/delete_dirs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dirs: emptyDirsData })
+      body: JSON.stringify({ dirs, confirmed:true })
     });
     const data = await res.json();
+    if (!data.ok) throw Error(data.error);
+    if (data.errors?.length) showToast(data.errors[0].error, 'error');
     if (data.ok) {
       showToast(`Removed ${data.deleted.length} empty directories`, 'success');
       emptyDirsData = emptyDirsData.filter(x => !data.deleted.includes(x));
       renderSidecars();
     }
   } catch (e) {
-    showToast('Failed to prune empty folders', 'error');
+    showToast(e.message, 'error');
   }
 }
 
@@ -2136,8 +2127,8 @@ async function initSettings() {
     const res = await fetch('/api/config');
     const cfg = await res.json();
 
-    document.getElementById('cfg-music-dir').value = cfg.music_dir || '/mnt/data/media/music';
-    document.getElementById('cfg-host-root').value = cfg.plex?.host_root || '/mnt/data/media/music/';
+    document.getElementById('cfg-music-dir').value = cfg.music_dir || '/data/media/music';
+    document.getElementById('cfg-host-root').value = cfg.plex?.host_root || '/data/media/music/';
     document.getElementById('cfg-duplicate-archive').value = cfg.plex?.duplicate_archive || '';
     document.getElementById('cfg-plex-root').value = cfg.plex?.plex_root || '/data/media/music/';
     document.getElementById('cfg-plex-url').value = cfg.plex?.url || '';
@@ -2146,6 +2137,7 @@ async function initSettings() {
     document.getElementById('cfg-acoustid-key').value = cfg.acoustid?.api_key || '';
     document.getElementById('cfg-acoustid-user-key').value = cfg.acoustid?.user_key || '';
 
+    loadSavedFields(cfg);
     renderUiLayoutControls(cfg.ui_customization || {});
     applyUiCustomization(cfg.ui_customization || {});
 
@@ -2203,8 +2195,7 @@ function applyUiCustomization(layout) {
   document.querySelectorAll('[data-dashboard-tool]').forEach(item => {
     item.classList.toggle('custom-layout-hidden', dashboard[item.dataset.dashboardTool] === false);
   });
-  const activeNav = document.querySelector('.nav-item.active[data-customize-sidebar]');
-  if (activeNav?.classList.contains('custom-layout-hidden')) switchTab('dashboard');
+
 }
 
 function applyUiLayoutFromControls() {
@@ -2249,7 +2240,7 @@ async function testPlexConnection() {
     if (data.ok) {
       box.className = 'test-result-box success';
       let secText = (data.sections || []).map(s => `• Section ${s.id}: "${s.title}" (${s.type})`).join('\n');
-      box.innerHTML = `<strong>✓ Connection Successful!</strong><br><pre style="margin-top:6px;font-family:monospace">${secText || 'No sections found'}</pre>`;
+      box.innerHTML = `<strong>✓ Connection Successful!</strong><br><pre style="margin-top:6px;font-family:monospace">${escapeHtml(secText) || 'No sections found'}</pre>`;
     } else {
       box.className = 'test-result-box error';
       box.textContent = `✗ Connection Failed: ${data.error}`;
@@ -2262,6 +2253,7 @@ async function testPlexConnection() {
 
 async function saveSettings() {
   const cfg = {
+    recycle: document.getElementById('recycle').checked,
     music_dir: document.getElementById('cfg-music-dir').value.trim(),
     plex: {
       url: document.getElementById('cfg-plex-url').value.trim(),
@@ -2291,7 +2283,9 @@ async function saveSettings() {
       body: JSON.stringify(cfg)
     });
     const data = await res.json();
+    if (!data.ok) throw Error(data.error);
     if (data.ok) {
+      loadSavedFields(await api('/api/config'));
       showToast('Settings saved successfully!', 'success');
       const msg = document.getElementById('save-status-msg');
       msg.textContent = '✓ Saved';
@@ -2299,7 +2293,7 @@ async function saveSettings() {
       loadSystemStatus();
     }
   } catch (e) {
-    showToast('Failed to save settings', 'error');
+    showToast(e.message, 'error');
   }
 }
 
@@ -2350,15 +2344,14 @@ function initHistory() {
     const toggle = event.target.closest('[data-schedule-toggle]');
     const remove = event.target.closest('[data-schedule-delete]');
     if (toggle) await updateSchedule(toggle.dataset.scheduleToggle, 'toggle', { enabled: toggle.dataset.enabled !== 'true' });
-    if (remove) await updateSchedule(remove.dataset.scheduleDelete, 'delete');
+    if (event.target.dataset.run) await updateSchedule(event.target.dataset.run,'run');
+    if (event.target.dataset.edit) editSchedule(event.target.dataset.edit);
+    if (remove && confirm('Delete this schedule?')) await updateSchedule(remove.dataset.scheduleDelete, 'delete');
   });
   loadSchedules();
 }
 
-const scheduleNames = {
-  libraryscan: 'Global full scan', duplicates: 'Duplicate scan',
-  releasedates: 'Release date analysis', sidecars: 'Orphan and sidecar scan', plex_recent: 'Plex incremental sync'
-};
+let scheduleNames = {}, savedSchedules = [];
 
 function formatScheduleDate(timestamp) {
   return timestamp ? new Date(timestamp * 1000).toLocaleString() : '—';
@@ -2372,14 +2365,18 @@ async function loadSchedules() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const schedules = data.schedules || [];
+    scheduleNames = data.tools;
+    savedSchedules = schedules;
+    const select = gcElement('schedule-tool');
+    if (!select.options.length) for (const [tool, name] of Object.entries(scheduleNames)) select.add(new Option(name,tool));
     if (!schedules.length) {
       tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No recurring scans configured.</td></tr>';
       return;
     }
     tbody.innerHTML = schedules.map(schedule => {
-      const last = schedule.last_error ? `Error: ${schedule.last_error}` : (schedule.last_run ? formatScheduleDate(schedule.last_run) : 'Not run yet');
+      const last = schedule.last_error || (schedule.last_run ? formatScheduleDate(schedule.last_run) + ' · ' + (schedule.last_status || 'started') : 'Not run yet');
       const status = schedule.enabled ? (schedule.last_error ? 'Retry scheduled' : 'Enabled') : 'Paused';
-      return `<tr><td>${escapeHtml(scheduleNames[schedule.tool] || schedule.tool)}${schedule.debug ? ' <span class="status-badge missing">verbose</span>' : ''}</td><td>Every ${Math.round(schedule.interval_minutes / 60)} hour(s)</td><td>${escapeHtml(formatScheduleDate(schedule.next_run))}</td><td title="${escapeHtml(schedule.last_error || '')}">${escapeHtml(last)}</td><td>${escapeHtml(status)}</td><td><button class="btn btn-sm btn-secondary" data-schedule-toggle="${escapeHtml(schedule.id)}" data-enabled="${schedule.enabled}">${schedule.enabled ? 'Pause' : 'Resume'}</button> <button class="btn btn-sm btn-danger" data-schedule-delete="${escapeHtml(schedule.id)}">Delete</button></td></tr>`;
+      return `<tr><td>${escapeHtml(scheduleNames[schedule.tool] || schedule.tool)}${schedule.debug ? ' <span class="status-badge missing">verbose</span>' : ''}</td><td>${schedule.options.cron ? escapeHtml(schedule.options.cron)+" UTC" : "Every "+schedule.interval_minutes/60+"h"}</td><td>${escapeHtml(formatScheduleDate(schedule.next_run))}</td><td title="${escapeHtml(schedule.last_error || '')}">${escapeHtml(last)}</td><td>${escapeHtml(status)}</td><td><button class="btn btn-sm btn-secondary" data-run="${schedule.id}">Run now</button> <button class="btn btn-sm btn-secondary" data-edit="${schedule.id}">Edit</button> <button class="btn btn-sm btn-secondary" data-schedule-toggle="${escapeHtml(schedule.id)}" data-enabled="${schedule.enabled}">${schedule.enabled ? 'Pause' : 'Resume'}</button> <button class="btn btn-sm btn-danger" data-schedule-delete="${escapeHtml(schedule.id)}">Delete</button></td></tr>`;
     }).join('');
   } catch (e) {
     tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Could not load schedules: ${escapeHtml(e.message)}</td></tr>`;
@@ -2388,31 +2385,37 @@ async function loadSchedules() {
 
 async function createScheduleFromForm(event) {
   event.preventDefault();
-  const hours = Number(document.getElementById('schedule-interval-hours').value);
+  const hours = el('timing').value === 'cron' ? 1 : Number(document.getElementById('schedule-interval-hours').value);
   const tool = document.getElementById('schedule-tool').value;
+  if (el('timing').value === 'cron' && !el('cron').value.trim()) return showToast('Enter a five-field cron expression.', 'error');
   if (!Number.isInteger(hours) || hours < 1 || hours > 720) return showToast('Choose an interval from 1 hour to 30 days.', 'error');
   try {
     const res = await fetch('/api/schedules', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tool, interval_minutes: hours * 60, debug: document.getElementById('schedule-debug').checked })
+      body: JSON.stringify({ tool, schedule_id:event.target.dataset.id,
+        cron:gcElement('timing').value === 'cron' ? gcElement('cron').value : '',
+        options:savedSchedules.find(s => s.id === event.target.dataset.id && s.tool === tool)?.options,
+        interval_minutes: hours * 60, debug: document.getElementById('schedule-debug').checked })
     });
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    showToast(`Scheduled ${scheduleNames[tool]} every ${hours} hour(s).`, 'success');
+    event.target.reset();
+    showToast(`Schedule saved for ${scheduleNames[tool]}.`, 'success');
     loadSchedules();
   } catch (e) { showToast(`Could not create schedule: ${e.message}`, 'error'); }
 }
 
 async function updateSchedule(scheduleId, action, extra = {}) {
   try {
-    const endpoint = action === 'toggle' ? '/api/schedules/toggle' : '/api/schedules/delete';
+    const endpoint = '/api/schedules/' + action;
     const res = await fetch(endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ schedule_id: scheduleId, ...extra })
     });
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    showToast(action === 'delete' ? 'Schedule deleted.' : (extra.enabled ? 'Schedule resumed.' : 'Schedule paused.'), 'success');
+    if (data.task_id) activeTaskId = data.task_id;
+    showToast(action === 'run' ? 'Job started.' : action === 'delete' ? 'Schedule deleted.' : (extra.enabled ? 'Schedule resumed.' : 'Schedule paused.'), 'success');
     loadSchedules();
   } catch (e) { showToast(`Could not update schedule: ${e.message}`, 'error'); }
 }
@@ -3124,11 +3127,9 @@ function initGenreCollapser() {
     event.preventDefault();
     const targets = [...document.querySelectorAll('#gc-target-fields input')].map(input => input.value.trim()).filter(Boolean);
     if (!targets.length || !gcSelected.size) return;
-    const existing = new Set(gcState.rules.map(rule => gcKey(rule.source)));
-    if ([...gcSelected].some(name => existing.has(gcKey(name))) &&
-        !confirm('Replace existing mappings for the selected genres?')) return;
     gcElement('gc-save').disabled = true;
     try {
+      if (!await previewMapping([...gcSelected], targets)) return;
       gcState = await gcRequest('/rules', { sources: [...gcSelected], targets });
       gcSelected.clear();
       document.querySelectorAll('#gc-target-fields input').forEach(input => { input.value = ''; });
@@ -3176,7 +3177,7 @@ function gcVisibleGenres() {
   const search = gcKey(gcElement('gc-search').value);
   const filter = gcElement('gc-filter').value;
   const mapped = new Set(gcState.rules.map(rule => gcKey(rule.source)));
-  return gcState.genres.filter(genre => {
+  return groupedGenres(gcState.genres).filter(genre => {
     const hasRule = mapped.has(gcKey(genre.name));
     return gcKey(genre.name).includes(search) &&
       (filter === 'all' || (filter === 'mapped' ? hasRule : !hasRule));
@@ -3207,7 +3208,7 @@ function gcRenderCatalog() {
       gcUpdateSelection();
     });
     const name = document.createElement('span');
-    name.textContent = genre.name;
+    name.textContent = genre.variants.join(" / ") + trackCount(genre.name);
     const detail = document.createElement('small');
     detail.textContent = rules.has(gcKey(genre.name)) ? '→ ' + rules.get(gcKey(genre.name)).join(' / ') : genre.libraries.join(', ');
     row.append(check, name, detail);
@@ -3231,26 +3232,7 @@ function gcRender() {
   warning.hidden = !gcState.warnings.length;
   gcRenderCatalog();
   gcRenderRules();
-  const groups = gcElement('gc-groups');
-  groups.replaceChildren();
-  for (const group of gcState.groups || []) {
-    const row = document.createElement('div');
-    row.className = 'gc-group-row';
-    const title = document.createElement('strong');
-    title.textContent = group.primary;
-    const aliases = document.createElement('span');
-    aliases.textContent = (group.entries || []).map(entry =>
-      entry.source + (entry.subgenres.length ? ' → ' + entry.subgenres.join(' / ') : '')
-    ).join(', ');
-    row.append(title, aliases);
-    groups.append(row);
-  }
-  if (!groups.childElementCount) {
-    const empty = document.createElement('p');
-    empty.className = 'text-muted';
-    empty.textContent = 'Load a Plex catalog to preview the result.';
-    groups.append(empty);
-  }
+  renderOverview();
   gcElement('gc-limit').value = gcState.max_outputs;
   gcRenderTargets(gcTargetCount);
   gcElement('gc-export').disabled = !gcState.rules.length;
@@ -3324,7 +3306,7 @@ function gcRenderRules() {
   gcElement('gc-rule-next').disabled = gcRulePage >= pages - 1;
   for (const rule of filtered.slice(gcRulePage * gcRulePageSize, (gcRulePage + 1) * gcRulePageSize)) {
     const tr = document.createElement('tr');
-    for (const value of [rule.source, rule.targets.join(' / ')]) {
+    for (const value of [rule.source + trackCount(rule.source), rule.targets.join(' / ')]) {
       const cell = document.createElement('td');
       cell.textContent = value;
       tr.append(cell);
@@ -3355,6 +3337,7 @@ function gcRenderRules() {
     remove.addEventListener('click', async () => {
       remove.disabled = true;
       try {
+        if (!await previewMapping([rule.source], [])) { remove.disabled = false; return; }
         gcState = await gcRequest('/delete', { source: rule.source });
         gcRender();
         gcMappingsChanged();
@@ -3630,6 +3613,8 @@ async function gcStartTrackJob(action, body) {
           gcTrackDrafts.clear();
           gcTrackOffset = 0;
           await loadGenreTrackPage();
+          if (['apply','bulk','restore'].includes(action)) refreshEditedFiles();
+          renderOverview();
         }
         break;
       }

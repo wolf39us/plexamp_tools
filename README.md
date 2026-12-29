@@ -1,4 +1,4 @@
-# 🎵 Plexamp Music Toolkit
+# Plexamp Toolbox
 
 A local web application for organizing a music library and managing Plex metadata. It runs on Linux or in Docker and stores its configuration, databases, and backups in the application data directory.
 
@@ -26,9 +26,29 @@ Set the container options as follows:
 | `PLEXAMP_HOST` | `0.0.0.0` |
 | Restart policy | `unless-stopped` |
 
-Use the same container paths on Unraid, TrueNAS, Portainer, and other Docker platforms. For example, on Unraid mount `/mnt/user/appdata/plexamp-toolbox` to `/config` and `/mnt/user` to `/data`. Put the music library at `/mnt/user/media/music`, which the container sees as `/data/media/music`. In Settings, set **Music Directory** and **Host Root** to `/data/media/music`; set **Plex Root** to the path Plex Media Server uses for the same files. The `/data` mount is writable because some tools edit tags, rename folders, or delete selected files. Keep a separate backup of your music.
+Use the same container paths on Unraid, TrueNAS, Portainer, and other Docker platforms. For example, on Unraid mount `/mnt/user/appdata/plexamp-toolbox` to `/config` and `/mnt/user/data` to `/data`. Put the music library at `/mnt/user/data/media/music`, which the container sees as `/data/media/music`. In Settings, set **Music Directory** and **Host Root** to `/data/media/music`; set **Plex Root** to the path Plex Media Server uses for the same files. The `/data` mount is writable because some tools edit tags, rename folders, or delete selected files. Keep a separate backup of your music.
 
-The app is available at `http://<docker-host>:8484`. Enter a Plex URL reachable from the container; `localhost` inside the container means the container itself. The web app has no built-in sign-in, so keep it on a trusted local network and do not forward port 8484 directly to the internet.
+The app is available at `http://<docker-host>:8484`. Enter a Plex URL reachable from the container; `localhost` inside the container means the container itself. Keep the app on a trusted network. Use HTTPS through a reverse proxy for remote access, preserve Host and set X-Forwarded-Proto to https. Do not forward port 8484 directly to the internet.
+
+### First sign-in and upgrades
+
+Create one local administrator account with a password of at least six characters. Numbers alone are allowed. Change it under **System → Change password**. Saving a new password signs out other sessions. For Docker or network listeners, copy the first setup code from the current server logs. In Unraid open the container log. With Compose use `docker compose logs plexamp-toolbox`. A server bound only to loopback accepts local enrollment without a code. Sessions expire after 12 hours or a restart.
+
+The setup wizard reuses existing settings. Check the local and Plex music paths, enter the Plex URL and token, choose **Find music libraries**, select a music library, and optionally start an incremental scan. **Keep existing settings** preserves an existing installation. Saved secrets are hidden. Leave secret fields empty to retain them on the same server. Open **System → Setup wizard** to repeat setup.
+
+Keep `/config` private. It includes the account database, Plex credentials and job history. To reset a forgotten login, stop the service, move `account.sqlite3` to a safe private location, restart the service and enroll again. Other settings and backup records remain intact. Schedules wait for setup to finish.
+
+### Scans, schedules and file removal
+
+- Dashboard totals come directly from the selected Plex music section. Genres count distinct names across artist, album and track filters, ignoring case. Genre Collapser keeps original spellings across all music sections.
+- **Scan changes** reuses unchanged local metadata. **System → Global full scan** rebuilds local indexes and matches Plex tracks. Both include the local date audit and orphan detection. Use the dedicated date audit for online matching.
+- **System → Scheduled jobs** supports intervals or five-field cron in UTC. For example, `0 3 * * 0` runs on Sundays at 03:00 UTC. The built-in scheduler runs while Toolbox is running and defers jobs when busy. Missed runs coalesce into a single run. Inspect reports in Job History. Playlist changes, tag writes, album moves and file deletions stay manual.
+- Deletions require confirmation. The recycle bin is off by default. Enable it in Settings to move removed duplicate audio or orphan files into a sibling `.plexamp-trash` directory using a same-filesystem rename. A failed move leaves the source in place. Use **System → Recycle bin** to restore. Empty folders are removed directly.
+- **Genre Collapser → Backups** restores original genre values for track, album and artist edits. New album edits save a small JSON manifest only. Legacy backups are left in place.
+
+### Version tags
+
+The sidebar version opens the changelog. The image workflow builds `latest` from main and `develop` from the develop branch. After publishing a matching release tag such as `v1.0.0`, the workflow also publishes `stable`, `v1.0.0` and `1.0.0`, then generates GitHub release notes. Pin a numbered tag to keep a specific version. For releases, update `VERSION` and `CHANGES` in `core/version.py` before tagging.
 
 ### Docker Compose
 
@@ -55,12 +75,12 @@ docker compose pull
 docker compose up -d
 ```
 
-Replace `/path/to/appdata/plexamp-toolbox` and `/path/to/data` with host paths. Store music under the data directory at `media/music` (for example, `/mnt/user/media/music` when `/mnt/user` is mounted to `/data`). The `/config` mount preserves settings, databases, and backups across container updates. To update later, run `docker compose pull && docker compose up -d`.
+Replace `/path/to/appdata/plexamp-toolbox` and `/path/to/data` with host paths. Store music under the data directory at `media/music` (for example, `/mnt/user/data/media/music` when `/mnt/user/data` is mounted to `/data`). The `/config` mount preserves settings, databases, and backups across container updates. To update later, run `docker compose pull && docker compose up -d`.
 
 With the repository's `compose.yaml`, set the host directories using `CONFIG_PATH` and `DATA_PATH`:
 
 ```bash
-CONFIG_PATH=/mnt/user/appdata/plexamp-toolbox DATA_PATH=/mnt/user docker compose up -d
+CONFIG_PATH=/mnt/user/appdata/plexamp-toolbox DATA_PATH=/mnt/user/data docker compose up -d
 ```
 
 ### Direct Docker Engine commands
@@ -92,11 +112,12 @@ The image includes FFmpeg, FLAC tools, Chromaprint, and SongRec for Audio Identi
 
 ### Unraid template
 
-The repository includes [`unraid/plexamp-toolbox.xml`](unraid/plexamp-toolbox.xml). Copy it to `/boot/config/plugins/dockerMan/templates-user/` on your Unraid server, then open **Docker → Add Container** and select **Plexamp-Toolbox** from the template list. The template defaults the data root to `/mnt/user`, so the expected library location is `/mnt/user/media/music`; change the host path if your data share is elsewhere.
+The repository includes [`unraid/plexamp-toolbox.xml`](unraid/plexamp-toolbox.xml). Copy it to `/boot/config/plugins/dockerMan/templates-user/` on your Unraid server, then open **Docker → Add Container** and select **Plexamp-Toolbox** from the template list. The template defaults the data root to `/mnt/user/data`, so the expected library location is `/mnt/user/data/media/music`; change the host path if your data share is elsewhere.
 
 ## 🚀 Quick Start
 
 ### Option 1: One-Click Launch (Browser GUI)
+Install the dependencies under Option 2 before the first launch or after an upgrade.
 Run the launcher script:
 ```bash
 ./launch.sh
@@ -111,7 +132,7 @@ The launcher also accepts service commands:
 ./launch.sh restart
 ```
 The daemon command writes server output to `.plexamp-manager.log`. Use `./launch.sh stop` to stop it.
-The web app also has a **Restart Service** button in the top bar; in-progress jobs stop when it is used.
+The web app also has a **System → Restart Service** command; in-progress jobs stop when it is used.
 
 ### Option 2: Start from Python
 
@@ -127,7 +148,7 @@ python -m pip install -r requirements.txt
 The launcher uses `.venv` automatically when it exists. Visit `http://127.0.0.1:8484` in your browser. To run without the launcher, activate `.venv` first and use `python app.py`.
 
 ### Option 3: Add to CachyOS / KDE Application Menu
-To launch Plexamp Music Toolkit like a native desktop app, update the paths in `plexamp-manager.desktop` to your checkout location before copying it to the application menu:
+To launch Plexamp Toolbox like a native desktop app, update the paths in `plexamp-manager.desktop` to your checkout location before copying it to the application menu:
 ```bash
 cp ./plexamp-manager.desktop ~/.local/share/applications/
 update-desktop-database ~/.local/share/applications/ 2>/dev/null || true
@@ -137,7 +158,7 @@ update-desktop-database ~/.local/share/applications/ 2>/dev/null || true
 
 ## 🛠️ Included Tools & Features
 
-The current web tools are Duplicate Studio, Global Full Scan, Genre Collapser, Album Genres, Release Dates, Playlist Organizer, Playlist Rating Cleanup, Playlist Moods, Audio Identification, Orphans & Clean, Plex Sync, and Plex Album Refresh. Sidebar and dashboard visibility can be customized in Settings.
+The current web tools are Duplicate Studio, Global Full Scan, Genre Collapser, Album Genres, Release Dates, Playlist Export, Playlist Organizer, Playlist Rating Cleanup, Playlist Moods, Audio Identification, Orphans & Clean, Plex Sync, and Plex Album Refresh. Sidebar and dashboard visibility can be customized in Settings.
 
 ### 👥 Duplicate Studio
 - **Side-by-side comparison cards**: Compare candidate duplicate tracks across albums, formats, and bitrates.
@@ -173,7 +194,7 @@ Select tracks, review or edit their proposed genres, and choose **Approve select
 
 When a mapping changes, **Mapping changed** lists previously approved or updated tracks whose proposals changed. Proposals are recalculated from the original file genres recorded by the editor. Review and approve again before applying. Files edited outside the toolbox are flagged when their genres differ; use **Use current tags as source** to start from those tags.
 
-Choose a backup batch and **Restore batch** to restore the previous files and review state. Tracks whose genres changed after the batch are skipped for manual inspection. Plex metadata is not edited by this workflow. Refresh the relevant Plex metadata after applying if needed, depending on the library’s genre source settings.
+Choose a backup batch and **Restore batch** to restore the previous genres and review state. Tracks whose genres changed after the batch are skipped for manual inspection. Plex metadata is not edited by this workflow. Refresh the relevant Plex metadata after applying if needed, depending on the library’s genre source settings.
 
 ### 🎚️ Album Genres
 - Browse and search album folders, and see whether their current genre tags match across tracks.
@@ -183,7 +204,7 @@ Choose a backup batch and **Restore batch** to restore the previous files and re
 - Successfully updated albums move into a persistent **Done** list and can be reopened for later adjustments.
 - The last album list is cached in SQLite and loaded on later visits; **Incremental scan** checks file signatures and rereads tags only for new or changed albums.
 - Primary genres, subgenres, and styles are freeform fields with alphabetical saved-value dropdowns below; typed values are saved when you leave the field, and the saved lists can be renamed or pruned.
-- Optionally apply the chosen ordered genres to every supported audio file under the selected artist folder, with per-file backups and confirmation of the affected album and track count.
+- Optionally apply the chosen ordered genres to every supported audio file under the selected artist folder, with genre-only backups and confirmation of the affected album and track count.
 
 ### 📅 Canonical Release Dates & MBID Unifier
 - **Remaster Date Normalization**: SoulSync / DroppedNeedle often grab later re-releases or remasters (e.g., a 1973 album tagged as 2011). Because Plexamp filters by album release date, this causes tracks to appear in the wrong decades. This tool enforces canonical original release dates across `DATE`, `YEAR`, `ORIGINALDATE`, and `ORIGINALYEAR`.
@@ -197,7 +218,7 @@ Choose a backup batch and **Restore batch** to restore the previous files and re
 
 ### 🎧 Audio Identification
 
-Lists library audio paths, then fingerprints only the selected file against Shazam using SongRec. Review proposed artist, title, album, date, and ISRC tags before applying. Genre is unchecked by default, and **Remove all other tags** is enabled by default. A backup is created first and can be restored with **Undo**. SongRec is included in the Docker image; install it on Arch/CachyOS with `sudo pacman -S songrec` for local runs.
+Lists library audio paths, then fingerprints only the selected file against Shazam using SongRec. Review proposed artist, title, album, date, and ISRC tags before applying. Genre is unchecked by default, and **Remove all other tags** is off by default. A backup is created first and can be restored with **Undo**. SongRec is included in the Docker image; install it on Arch/CachyOS with `sudo pacman -S songrec` for local runs.
 
 ### 🧹 Orphans & Clean
 
@@ -220,6 +241,19 @@ Use **Plex Album Refresh** to find local folders matching duplicate artist/album
 The toolbox uses the existing Plex token setting. The source and archive must support direct directory renames between them. Existing archive destinations are skipped. Plex may remove metadata when scanning items out, particularly with automatic trash emptying enabled. Review that Plex setting and back up important metadata before running.
 
 An interrupted move leaves a recovery record at `plex_duplicate_refresh/pending.json`. Open the feature and use **Recover pending folder** after the job has stopped. Recovery uses the recorded paths and refuses conflicting folder locations. If the configured paths have changed or both locations contain folders, inspect them manually before moving anything.
+
+### Playlist Export
+
+Open **Playlists → Playlist Export** and select regular or smart audio playlists. Search by title or use **Select visible** to add the filtered results. A single playlist downloads directly. Multiple playlists download as a ZIP with one file per playlist. Exports preserve order and repeats and leave Plex unchanged.
+
+| Format | Contents |
+| --- | --- |
+| M3U and M3U8 | UTF-8 extended playlists with track labels, durations and file paths |
+| CSV | Spreadsheet with position, artist, title, album, duration in seconds and Plex ID |
+| TXT | One artist and track title per line |
+| JSON | Playlist title and ordered track metadata for scripts |
+
+For M3U and M3U8, keep the original Plex paths, map Plex Root to Host Root, or use relative paths and place the playlist in the music root. The tool reports skipped tracks without usable paths. CSV and JSON omit paths by default. Downloads contain playlist information only, with no audio or Plex credentials.
 
 ### 🎵 Playlist Organizer
 

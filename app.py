@@ -6,6 +6,9 @@ Unified GUI & Engine for Music Library Management & Plex Synchronization
 
 import os
 import sys
+import shutil
+from core import access, version, library
+from core.config import public_config, update_settings
 import json
 import time
 import urllib.parse
@@ -68,7 +71,7 @@ from core.shazam import apply_identified_tags, compare_tags, identify_with_shaza
 from core.release_dates import extract_audio_tags, restore_file_tags
 from core import playlist_moods
 from core import playlist_rating_cleanup
-from core import playlist_organizer
+from core import playlist_organizer, playlist_export
 from core import genre_collapser
 from core import genre_tracks
 from core import plex_duplicate_refresh as duplicate_refresh
@@ -137,10 +140,12 @@ def register_task(task_id, name, tool="unknown", debug=False):
         print(f"Error recording job start: {e}")
 
 
-def update_task(task_id, progress=None, message=None, log_line=None, data=None, verbose=False):
+def update_task(task_id, progress=None, message=None, log_line=None, data=None, verbose=False, stage=None):
     with TASK_LOCK:
         if task_id in TASKS:
             t = TASKS[task_id]
+            if stage:
+                t["stage"] = stage
             if progress is not None:
                 t["progress"] = progress
             if message is not None:
@@ -207,59 +212,52 @@ def request_task_cancel(task_id):
         return True
 
 
+SCHEDULES = {
+    "libraryscan": "Global incremental scan", "libraryfull": "Global full scan",
+    "duplicates": "Duplicate Studio", "albumgenres": "Album Genres",
+    "catalog": "Plex genre catalog", "genretracks": "Genre track scan",
+    "releasedates": "Release date audit", "sidecars": "Orphan scan",
+    "plex_recent": "Refresh recent artists", "plexdups": "Plex duplicate report",
+    "ratings": "Playlist rating preview", "bitrate": "Playlist bitrate audit",
+    "plexfull": "Refresh Plex library",
+}
+DISPATCH_LOCK = threading.Lock()
+
+
 def dispatch_scheduled_scan(schedule):
     tool = schedule["tool"]
-    options = dict(schedule.get("options") or {})
-    options["debug"] = schedule.get("debug", False)
-    if tool == "duplicates":
-        path, payload = "/api/duplicates/scan", options
-    elif tool == "releasedates":
-        path, payload = "/api/releasedates/scan", {
-            "provider": options.get("provider", "smart"),
-            "cross_check_original_dates": options.get("cross_check_original_dates", True),
-            "resolve": True,
-            "debug": options["debug"],
-        }
-    elif tool == "sidecars":
-        path, payload = "/api/sidecars/scan", options
-    elif tool == "plex_recent":
-        path, payload = "/api/plex/refresh_recent", options
-    else:
-        raise ValueError(f"Unsupported scheduled scan: {tool}")
-
-    cfg = load_config()
-    address = f"http://127.0.0.1:{int(cfg['server'].get('port', 8484))}{path}"
-    request = urllib.request.Request(
-        address,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(request, timeout=15) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    if not result.get("ok") or not result.get("task_id"):
-        raise RuntimeError(result.get("error") or "Scan did not start")
-    return result["task_id"]
+    options = dict(schedule["options"], debug=schedule["debug"])
+    runner = ScheduledHandler()
+    with DISPATCH_LOCK:
+        with TASK_LOCK:
+            if any(task["status"] == "running" for task in TASKS.values()):
+                raise BlockingIOError("Waiting for active jobs to finish")
+        result = {
+            "libraryscan": lambda: runner.handle_global_library_scan(dict(options, incremental=True)),
+            "libraryfull": lambda: runner.handle_global_library_scan(options),
+            "duplicates": lambda: runner.handle_start_duplicates_scan(options),
+            "albumgenres": lambda: runner.handle_album_genres_scan(options),
+            "catalog": runner.handle_genre_catalog_sync,
+            "genretracks": lambda: runner.handle_genre_track_job("scan", options),
+            "releasedates": lambda: runner.handle_releasedates_scan(dict(options, resolve=True)),
+            "sidecars": lambda: runner.handle_sidecars_scan(options),
+            "plex_recent": lambda: runner.handle_plex_refresh_recent(options),
+        }.get(tool, lambda: runner.report(tool))()
+        if not result.get("task_id"):
+            raise ValueError(result.get("error", "Job could not start"))
+        return result["task_id"]
 
 
 def schedule_runner():
     while True:
         try:
-            for schedule in get_due_schedules():
-                with TASK_LOCK:
-                    already_running = any(
-                        task.get("status") == "running" and task.get("tool") == schedule["tool"]
-                        for task in TASKS.values()
-                    )
-                if already_running:
-                    update_schedule_attempt(
-                        schedule["id"], error="Deferred: another scan of this type is running",
-                        retry_seconds=60,
-                    )
-                    continue
+            admin = access.account()
+            for schedule in get_due_schedules() if admin and admin[1] else ():
                 try:
                     task_id = dispatch_scheduled_scan(schedule)
                     update_schedule_attempt(schedule["id"], task_id=task_id)
+                except BlockingIOError as error:
+                    update_schedule_attempt(schedule["id"], error=str(error), retry_seconds=60)
                 except Exception as error:
                     update_schedule_attempt(schedule["id"], error=str(error), retry_seconds=300)
         except Exception as error:
@@ -272,67 +270,106 @@ class AppRequestHandler(BaseHTTPRequestHandler):
         # Suppress noisy standard request logging
         pass
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "same-origin")
+        if hasattr(self, "cookie"):
+            secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
+            self.send_header("Set-Cookie", f"toolbox={self.cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age={access.TTL if self.cookie else 0}{secure}")
+        super().end_headers()
+
+    def local_setup(self):
+        return (self.client_address[0] == "127.0.0.1" and self.server.server_address[0] == "127.0.0.1"
+                and self.headers.get("Host", "").split(":")[0] in ("localhost", "127.0.0.1"))
+
     def send_json(self, data, status=200):
+        # Capture immediate operations as well as background jobs in Recent activity.
+        events = {
+            "/api/duplicates/delete": ("duplicates", "Removed duplicate"),
+            "/api/sidecars/delete": ("sidecars", "Removed orphan files"),
+            "/api/sidecars/delete_dirs": ("sidecars", "Removed empty folders"),
+            "/api/album-genres/apply": ("albumgenres", "Updated album genres"),
+            "/api/album-genres/restore": ("albumgenres", "Restored album genres"),
+            "/api/audioid/apply-tags": ("audioid", "Updated identification tags"),
+            "/api/audioid/restore-tags": ("audioid", "Restored identification tags"),
+            "/api/recycle/restore": ("recycle", "Restored recycled file"),
+            "/api/genre-collapser/rules": ("genrecollapser", "Saved genre mapping"),
+            "/api/genre-collapser/delete": ("genrecollapser", "Removed genre mapping"),
+        }
+        if self.command == "POST" and self.path in events and status == 200 and data.get("ok", True):
+            try:
+                job = uuid.uuid4().hex
+                tool, title = events[self.path]
+                record_job_start(job, tool, title)
+                error_count = len(data.get("errors") or [])
+                record_job_finish(job, "error" if error_count else "completed",
+                                  f"{error_count} errors" if error_count else title)
+            except Exception as exc:
+                print(f"Could not record activity: {exc}")
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(body)
 
     def parse_json_body(self):
         try:
             length = int(self.headers.get("Content-Length", 0))
+            if length < 0 or length > 16 * 1024 * 1024:
+                return None
             if length == 0:
                 return {}
             body = self.rfile.read(length).decode("utf-8")
             return json.loads(body)
         except Exception:
-            return {}
-
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
+            return None
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        # Static assets
-        if path == "/" or path == "/index.html":
-            return self.serve_file(WEB_DIR / "index.html", "text/html")
-        elif path.startswith("/assets/"):
-            rel = path[len("/assets/"):]
-            return self.serve_file(ASSETS_DIR / rel)
-        elif (WEB_DIR / path.lstrip("/")).is_file():
-            return self.serve_file(WEB_DIR / path.lstrip("/"))
+        if path == "/api/auth":
+            return self.send_json({"create": not access.account(), "code": not self.local_setup(), "minimum": access.MIN_PASSWORD})
+        logged_in = access.session(self.headers)
+        if path in ("/", "/index.html"):
+            return self.serve_file(WEB_DIR / ("index.html" if logged_in else "login.html"), "text/html")
+        if not path.startswith("/api/"):
+            root = ASSETS_DIR if path.startswith("/assets/") else WEB_DIR
+            candidate = (root / path.removeprefix("/assets/").lstrip("/")).resolve()
+            if candidate.is_relative_to(root) and candidate.is_file():
+                return self.serve_file(candidate)
+            return self.send_error(404)
+        if not logged_in:
+            return self.send_json({"error": "Sign in required"}, 401)
+        if path == "/api/library/stats":
+            try:
+                return self.send_json(genre_collapser.library_stats(load_config()["plex"]))
+            except Exception as exc:
+                return self.send_json({"error": str(exc)}, 502)
+        if path == "/api/library/orphans":
+            return self.send_json(library.state("orphans", load_config()))
+        if path == "/api/recycle":
+            return self.send_json({"files": library.trash_list(load_config())})
+        if path == "/api/album-genres/backups":
+            return self.send_json({"batches": library.album_batches()})
 
         # API Endpoints
         if path == "/api/status":
             return self.handle_get_status()
         elif path == "/api/config":
-            return self.send_json(load_config())
+            return self.send_json(public_config())
         elif path == "/api/audioid/files":
             return self.handle_audioid_files()
         elif path == "/api/tasks":
             with TASK_LOCK:
                 tasks = list(TASKS.values())
-                latest_completed_id = next((t["id"] for t in reversed(tasks) if t["status"] != "running"), None)
-                # Large scan results belong in history details. Polling every
-                # 1.5s should return full logs/results only for active work and
-                # the newest completion needed by the UI.
-                response = []
-                for task in tasks:
-                    if task["status"] == "running" or task["id"] == latest_completed_id:
-                        response.append(task)
-                    else:
-                        response.append({k: v for k, v in task.items() if k not in ("data", "logs")})
-                return self.send_json(response)
+                response = [{k: v for k, v in task.items() if k != "data" and
+                             (k != "logs" or task["status"] == "running")} for task in tasks]
+            return self.send_json(response)
         elif path.startswith("/api/tasks/"):
             tid = path.split("/")[-1]
             with TASK_LOCK:
@@ -341,7 +378,7 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                     return self.send_json(t)
                 return self.send_json({"error": "Task not found"}, 404)
         elif path == "/api/schedules":
-            return self.send_json({"schedules": list_schedules()})
+            return self.send_json({"schedules": list_schedules(), "tools": SCHEDULES})
         elif path == "/api/plex-duplicate-refresh/status":
             return self.send_json({"pending": DUPLICATE_REFRESH_JOURNAL.exists(),
                                    "busy": DUPLICATE_REFRESH_LOCK.locked()})
@@ -377,6 +414,13 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                 return self.send_json({"playlists": playlist_moods.list_playlists(load_config()["plex"])})
             except Exception as error:
                 return self.send_json({"error": str(error)}, 502)
+        elif path == "/api/playlist-export/playlists":
+            try:
+                return self.send_json({"playlists": playlist_export.playlists(load_config()["plex"])})
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+            except Exception:
+                return self.send_json({"error": "Could not load Plex playlists. Check your connection and token."}, 502)
         elif path == "/api/playlist-organizer/playlists":
             try:
                 return self.send_json({"playlists": playlist_organizer.playlists(load_config()["plex"])})
@@ -391,7 +435,16 @@ class AppRequestHandler(BaseHTTPRequestHandler):
         elif path == "/api/duplicates/groups":
             return self.handle_get_duplicate_groups()
         elif path == "/api/album-genres/albums":
-            return self.send_json(get_cached_genre_albums(get_abs_path("album_genres/album_genres.sqlite3")))
+            cfg = load_config()
+            db_path = get_abs_path("album_genres/album_genres.sqlite3")
+            refresh = library.needs_refresh(cfg, "albumgenres")
+            if refresh and ALBUM_GENRE_SCAN_LOCK.acquire(blocking=False):
+                try:
+                    if not scan_genre_albums(cfg["music_dir"], db_path).get("error"):
+                        library.state("albumgenres", cfg, refresh)
+                finally:
+                    ALBUM_GENRE_SCAN_LOCK.release()
+            return self.send_json(get_cached_genre_albums(db_path))
         elif path == "/api/album-genres/values":
             return self.send_json({"values": get_saved_genre_values(get_abs_path("album_genres/album_genres.sqlite3"))})
         elif path == "/api/releasedates/backups":
@@ -431,17 +484,87 @@ class AppRequestHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        origin = self.headers.get("Origin")
+        if ((origin and urllib.parse.urlsplit(origin).netloc != self.headers.get("Host"))
+                or self.headers.get("Sec-Fetch-Site") == "cross-site"):
+            return self.send_json({"error": "Use the same origin"}, 403)
         body = self.parse_json_body()
-
-        if path == "/api/config":
-            cfg = load_config()
-            for k, v in body.items():
-                if isinstance(v, dict) and k in cfg and isinstance(cfg[k], dict):
-                    cfg[k].update(v)
-                else:
-                    cfg[k] = v
-            save_config(cfg)
-            return self.send_json({"ok": True, "config": cfg})
+        if not isinstance(body, dict):
+            return self.send_json({"error": "Expected an object"}, 400)
+        if path in ("/api/auth/create", "/api/auth/login"):
+            try:
+                self.cookie = access.sign_in(body, path.endswith("create"), self.local_setup())
+                return self.send_json({"ok": True})
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+        if not access.session(self.headers):
+            return self.send_json({"error": "Sign in required"}, 401)
+        if path == "/api/auth/password":
+            try:
+                self.cookie = access.change_password(body)
+                return self.send_json({"ok": True})
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+        if path == "/api/playlist-export":
+            try:
+                filename, mime, payload, count, skipped = playlist_export.export(load_config()["plex"], body)
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
+            except Exception:
+                return self.send_json({"error": "Plex could not provide the selected playlists. Refresh and try again."}, 502)
+            self.send_response(200)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + urllib.parse.quote(filename, safe=""))
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("X-Track-Count", str(count))
+            self.send_header("X-Skipped-Count", str(skipped))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if path == "/api/auth/logout":
+            access.session(self.headers, logout=True)
+            self.cookie = ""
+            return self.send_json({"ok": True})
+        if GLOBAL_LIBRARY_SCAN_LOCK.locked() and path in {
+                "/api/album-genres/apply", "/api/album-genres/restore", "/api/recycle/restore",
+                "/api/releasedates/apply", "/api/releasedates/restore", "/api/audioid/apply-tags",
+                "/api/audioid/restore-tags", "/api/sidecars/delete", "/api/sidecars/delete_dirs",
+                "/api/plex-duplicate-refresh/run", "/api/sidecars/scan", "/api/config", "/api/setup"}:
+            return self.send_json({"error": "Wait for the global scan to finish"}, 409)
+        if path in ("/api/duplicates/delete", "/api/sidecars/delete"):
+            if body.get("recycle") is not bool(load_config().get("recycle")):
+                return self.send_json({"error": "Removal settings changed. Reload before confirming."}, 409)
+        if path in ("/api/config", "/api/setup"):
+            try:
+                if path == "/api/setup" and body.get("keep") is True:
+                    access.finish()
+                    return self.send_json({"ok": True})
+                if path == "/api/setup" and not Path(body["music_dir"]).is_dir():
+                    raise ValueError("Music folder not found on the server")
+                update_settings(body)
+                if path == "/api/setup":
+                    access.finish()
+                return self.send_json({"ok": True})
+            except (KeyError, TypeError, ValueError, OSError) as exc:
+                return self.send_json({"error": str(exc)}, 400)
+        if path in ("/api/recycle/restore", "/api/album-genres/restore"):
+            try:
+                with library.WRITE_LOCK:
+                    if path == "/api/recycle/restore":
+                        library.restore(load_config(), body["id"])
+                    else:
+                        library.restore_album(load_config(), body["id"])
+                return self.send_json({"ok": True})
+            except Exception as exc:
+                return self.send_json({"error": str(exc)}, 400)
+        if path == "/api/schedules/run":
+            try:
+                job = next(x for x in list_schedules() if x["id"] == body.get("schedule_id"))
+                task_id = dispatch_scheduled_scan(job)
+                update_schedule_attempt(job["id"], task_id=task_id, manual=True)
+                return self.send_json({"ok": True, "task_id": task_id})
+            except Exception as exc:
+                return self.send_json({"error": str(exc) or "Schedule not found"}, 400)
 
         elif path == "/api/service/restart":
             self.send_json({"ok": True, "message": "Restarting the local service…"})
@@ -465,13 +588,16 @@ class AppRequestHandler(BaseHTTPRequestHandler):
 
         elif path == "/api/schedules":
             tool = body.get("tool")
-            allowed_tools = {"duplicates", "releasedates", "sidecars", "plex_recent"}
+            allowed_tools = SCHEDULES
             try:
                 interval_minutes = int(body.get("interval_minutes", 0))
             except (TypeError, ValueError):
                 interval_minutes = 0
             if tool not in allowed_tools:
                 return self.send_json({"ok": False, "error": "Choose a supported scan"}, 400)
+            cron = str(body.get("cron") or "").strip()
+            if cron:
+                interval_minutes = 60
             if interval_minutes < 60 or interval_minutes > 43200:
                 return self.send_json({"ok": False, "error": "Repeat interval must be between 1 hour and 30 days"}, 400)
             options = body.get("options") or {}
@@ -480,7 +606,16 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                     "provider": options.get("provider", "smart"),
                     "cross_check_original_dates": bool(options.get("cross_check_original_dates", True)),
                 }
-            schedule_id = create_schedule(tool, interval_minutes, options, debug=body.get("debug", False))
+            elif tool != "plex_recent":
+                options = {}
+            options.pop("cron", None)
+            if cron:
+                options["cron"] = cron
+            try:
+                schedule_id = create_schedule(tool, interval_minutes, options, debug=body.get("debug", False),
+                                              existing=body.get("schedule_id"))
+            except ValueError as exc:
+                return self.send_json({"error": str(exc)}, 400)
             return self.send_json({"ok": True, "schedule_id": schedule_id})
 
         elif path == "/api/schedules/toggle":
@@ -511,6 +646,12 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                       "/api/genre-collapser/tracks/restore", "/api/genre-collapser/tracks/approve",
                       "/api/genre-collapser/tracks/rebase", "/api/genre-collapser/tracks/bulk"):
             return self.handle_genre_track_job(path.rsplit("/", 1)[-1], body)
+        elif path == "/api/genre-collapser/impact":
+            try:
+                state = genre_collapser.get_state(get_abs_path("genre_collapser/catalog.sqlite3"))
+                return self.send_json(library.impact(load_config(), state, body))
+            except Exception as exc:
+                return self.send_json({"error": str(exc)}, 400)
         elif path == "/api/genre-collapser/sync":
             return self.handle_genre_catalog_sync()
         elif path in ("/api/genre-collapser/rules", "/api/genre-collapser/settings", "/api/genre-collapser/seed", "/api/genre-collapser/simplify",
@@ -635,6 +776,8 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                 get_abs_path("album_genres/backups"), get_abs_path("album_genres/album_genres.sqlite3"),
                 body.get("genre_values", {}),
             )
+            if result.get("ok"):
+                library.invalidate(cfg)
             return self.send_json(result, 200 if result.get("ok") else 400)
         elif path == "/api/album-genres/values/rename":
             result = rename_saved_genre_value(
@@ -687,7 +830,11 @@ class AppRequestHandler(BaseHTTPRequestHandler):
         elif path == "/api/plex/test":
             cfg = load_config()
             plex_url = body.get("url") or cfg["plex"]["url"]
-            plex_token = body.get("token") or cfg["plex"]["token"]
+            plex_token = body.get("token")
+            if not plex_token and plex_url.rstrip("/") == cfg["plex"]["url"].rstrip("/"):
+                plex_token = cfg["plex"]["token"]
+            if not plex_token:
+                return self.send_json({"error": "Enter a Plex token for this server"}, 400)
             res = plex_test_connection(plex_url, plex_token)
             return self.send_json(res)
         elif path == "/api/plex/refresh_full":
@@ -776,6 +923,8 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                 complete_task(task_id, error=str(error))
             finally:
                 GENRE_TRACK_LOCK.release()
+                if action in ("apply", "restore", "bulk"):
+                    library.invalidate(config)
 
         threading.Thread(target=worker, daemon=True).start()
         return self.send_json({"ok": True, "task_id": task_id})
@@ -908,24 +1057,16 @@ class AppRequestHandler(BaseHTTPRequestHandler):
     def handle_get_status(self):
         cfg = load_config()
         music_path = Path(cfg["music_dir"])
-        dup_db = get_abs_path(cfg["duplicates"]["db_path"])
-
-        dup_cache_count = 0
-        if dup_db.is_file():
-            try:
-                import sqlite3
-                c = sqlite3.connect(str(dup_db))
-                dup_cache_count = c.execute("SELECT count(*) FROM scan_cache").fetchone()[0]
-                c.close()
-            except Exception:
-                pass
-
+        admin = access.account()
         last_runs = get_last_runs()
         return self.send_json({
             "ok": True,
             "music_dir": str(music_path),
             "music_dir_exists": music_path.is_dir(),
-            "duplicates_cache_count": dup_cache_count,
+            "setup": not admin or not admin[1],
+            "version": version.VERSION, "changes": version.CHANGES,
+            "utilities": {cmd: bool(shutil.which(cmd)) for cmd in ("ffmpeg", "ffprobe", "songrec", "metaflac")},
+            "index": library.state("scan", cfg),
             "plex_url": cfg["plex"]["url"],
             "plex_configured": bool(cfg["plex"]["token"] and cfg["plex"]["url"]),
             "last_runs": last_runs,
@@ -934,6 +1075,13 @@ class AppRequestHandler(BaseHTTPRequestHandler):
     def handle_get_duplicate_groups(self):
         cfg = load_config()
         db_path = get_abs_path(cfg["duplicates"]["db_path"])
+        refresh = library.needs_refresh(cfg, "duplicates")
+        if refresh and DUPLICATE_SCAN_LOCK.acquire(blocking=False):
+            try:
+                if not scan_audio_library(cfg["music_dir"], db_path).get("error"):
+                    library.state("duplicates", cfg, refresh)
+            finally:
+                DUPLICATE_SCAN_LOCK.release()
         groups = get_duplicate_groups(db_path, cfg["duplicates"])
         return self.send_json({
             "total_groups": len(groups),
@@ -964,18 +1112,20 @@ class AppRequestHandler(BaseHTTPRequestHandler):
 
         cfg = load_config()
         task_id = f"library-scan-{uuid.uuid4().hex}"
-        register_task(task_id, "Global Full Library Scan", tool="libraryscan", debug=bool((body or {}).get("debug", False)))
+        full = not (body or {}).get("incremental")
+        register_task(task_id, "Global Full Library Scan" if full else "Incremental Library Scan", tool="libraryscan", debug=bool((body or {}).get("debug", False)))
 
         def report(stage, percent, message, log_line=None):
             check_task_cancelled(task_id)
-            update_task(task_id, progress=percent, message=message, log_line=log_line or message, verbose=True)
+            update_task(task_id, stage=stage, progress=percent, message=message, log_line=log_line or message, verbose=True)
 
         def worker():
             try:
-                music_dir = cfg["music_dir"]
+                music_dir = str(Path(cfg["music_dir"]).resolve())
                 duplicate_db = get_abs_path(cfg["duplicates"]["db_path"])
-                report("duplicates", 1, "Clearing and rebuilding Duplicate Studio metadata…",
-                       f"Full audio metadata scan in {music_dir}")
+                report("discover", 1, "Discovering music files…")
+                entries = library.discover(cfg, lambda: check_task_cancelled(task_id))
+                report("duplicates", 4, "Reading audio metadata…")
 
                 def duplicate_progress(p):
                     ratio = p["scanned"] / p["total"] if p.get("total") else 1
@@ -984,9 +1134,10 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                            p.get("current_file"))
 
                 duplicate_scan = scan_audio_library(
-                    music_dir, duplicate_db, progress_cb=duplicate_progress, full_rescan=True)
+                    music_dir, duplicate_db, progress_cb=duplicate_progress, full_rescan=full, entries=entries)
                 if duplicate_scan.get("error"):
                     raise RuntimeError(duplicate_scan["error"])
+                report("matching", 51, "Detecting duplicates…")
                 duplicate_groups = get_duplicate_groups(duplicate_db, cfg["duplicates"])
 
                 report("album_genres", 52, "Refreshing album genre tags…")
@@ -994,24 +1145,36 @@ class AppRequestHandler(BaseHTTPRequestHandler):
 
                 def album_progress(processed, total, relative, status):
                     ratio = processed / total if total else 1
-                    report("album_genres", 52 + round(ratio * 12),
+                    report("album_genres", 58 + round(ratio * 6),
                            f"Album genres {processed}/{total} · {relative}", status)
 
+                tags = library.index_tags(entries, full, lambda ratio: report(
+                    "album_genres", 52 + round(6 * ratio), "Indexing genre tags…"))
                 albums = scan_genre_albums(
-                    music_dir, album_db, progress_cb=album_progress, full_rescan=True)
+                    music_dir, album_db, progress_cb=album_progress, full_rescan=full, entries=entries, indexed=tags)
                 if albums.get("error"):
                     raise RuntimeError(albums["error"])
 
                 catalog_db = get_abs_path("genre_collapser/catalog.sqlite3")
                 report("genre_catalog", 65, "Refreshing Plex genre catalog…")
-                catalog_state = genre_collapser.sync_catalog(
-                    catalog_db, cfg["plex"],
-                    progress=lambda message: report("genre_catalog", 66, message))
-
-                report("plex_tracks", 72, "Refreshing the Genre Collapser track list…")
-                tracks = genre_tracks.scan_tracks(
-                    get_abs_path("genre_collapser/tracks.sqlite3"), cfg,
-                    progress=lambda message: report("plex_tracks", 73, message))
+                catalog_state, tracks = {}, {"count": 0, "local": 0}
+                plex_error = None
+                track_pages = {}
+                configured = bool(cfg["plex"]["url"] and cfg["plex"]["token"])
+                try:
+                    catalog_state = genre_collapser.sync_catalog(
+                        catalog_db, cfg["plex"], track_pages=track_pages,
+                        progress=lambda message: report("genre_catalog", 66, message))
+                    report("plex_tracks", 72, "Matching Plex tracks…")
+                    tracks = genre_tracks.scan_tracks(
+                        get_abs_path("genre_collapser/tracks.sqlite3"), cfg,
+                        track_pages=track_pages, progress=lambda message: report("plex_tracks", 73, message))
+                except TaskCancelled:
+                    raise
+                except Exception as exc:
+                    if configured:
+                        plex_error = str(exc)
+                track_pages.clear()
 
                 report("release_dates", 83, "Refreshing local release date audit…")
                 rel_cfg = cfg.get("release_dates", {})
@@ -1027,15 +1190,23 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                 release_result = rd_audit_library_albums(
                     music_dir, release_db, backup_dir=None,
                     provider=rel_cfg.get("preferred_provider", "smart"),
-                    resolve=False, apply=False, progress_cb=release_progress,
+                    resolve=False, apply=False, progress_cb=release_progress, entries=entries, full_rescan=full,
                     cross_check_original_dates=False,
                     cancel_cb=lambda: check_task_cancelled(task_id))
                 release_conn = release_dates_init_db(release_db)
                 rd_save_latest_scan_result(release_conn, task_id, release_result)
                 release_conn.close()
 
+                report("sidecars", 98, "Checking orphaned files…")
+                orphans = scan_orphaned_sidecars(music_dir, entries=entries,
+                    progress_cb=lambda _: check_task_cancelled(task_id))
+                library.state("orphans", cfg, orphans)
+                library.state("files", cfg, {"files": sorted(str(Path(folder) / name)
+                    for folder, _, names in entries for name in names if Path(name).suffix.lower() in {".flac", ".m4a", ".mp3"})})
                 report("complete", 99, "Global library scan complete")
                 result = {
+                    "stamp": time.time(), "full": full, "plex_error": plex_error, "plex_skipped": not configured,
+                    "orphans": len(orphans["orphans"]), "reused": duplicate_scan["cached"],
                     "duplicate_files": duplicate_scan["scanned"],
                     "duplicate_groups": len(duplicate_groups),
                     "album_count": len(albums.get("albums", [])),
@@ -1046,11 +1217,17 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                     "release_album_count": release_result.get("total_albums", 0),
                     "release_issue_count": release_result.get("problem_count", 0),
                 }
-                complete_task(
-                    task_id, data=result,
-                    summary=(f"Refreshed {result['duplicate_files']:,} audio files, "
-                             f"{result['album_count']:,} album entries, {result['genre_count']:,} Plex genres, "
-                             f"{result['plex_track_count']:,} Plex tracks, and {result['release_album_count']:,} release-date audits"))
+                library.state("scan", cfg, result)
+                summary = (f"{result['duplicate_files']:,} files · {result['reused']:,} reused · "
+                           f"{result['album_count']:,} albums · {result['release_issue_count']:,} date issues · "
+                           f"{result['orphans']:,} orphans")
+                if configured and not plex_error:
+                    summary += f" · {tracks['count']:,} Plex tracks"
+                elif not configured:
+                    summary += " · Plex not configured"
+                else:
+                    summary += f" · Plex sync failed — {plex_error}"
+                complete_task(task_id, data=result, error=plex_error, summary=summary)
             except TaskCancelled:
                 complete_task(task_id, cancelled=True, summary="Global library scan cancelled")
             except Exception as error:
@@ -1117,7 +1294,21 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "No file path provided"}, 400)
 
         db_path = get_abs_path(cfg["duplicates"]["db_path"])
-        res = delete_duplicate_file(file_path, db_path)
+        with library.WRITE_LOCK:
+            if body.get("confirmed") is not True or DUPLICATE_SCAN_LOCK.locked():
+                return self.send_json({"error": "Confirm removal after scanning finishes"}, 409)
+            groups = get_duplicate_groups(db_path, cfg["duplicates"])
+            group = next((g for g in groups if g["group_id"] == body.get("group_id")
+                          and g["fingerprint"] == body.get("fingerprint")), None)
+            paths = {t["path"] for t in group["tracks"]} if group else set()
+            root = Path(cfg["music_dir"]).resolve()
+            if (file_path not in paths or not any(Path(p).is_file() and not Path(p).is_symlink()
+                    and Path(p).resolve().is_relative_to(root) and Path(p).resolve() != Path(file_path).resolve()
+                    for p in paths - {file_path})):
+                return self.send_json({"error": "No verified duplicate remains. Refresh the group."}, 409)
+            res = delete_duplicate_file(file_path, db_path, cfg)
+            if res.get("ok"):
+                library.invalidate(cfg)
         return self.send_json(res)
 
     def handle_duplicate_keep(self, body):
@@ -1352,6 +1543,7 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                         log_line=f"Writing tags -> {ad} (Date: {canon.get('canonical_date')}, MBID: {canon.get('release_id')})"
                     )
                     res = rd_apply_canonical_metadata(ad, canon, music_dir, backup_dir, db_conn=conn)
+                    library.invalidate(cfg)
                     if res.get("ok"):
                         applied_count += 1
                         applied_file_count += res.get("applied_files", 0)
@@ -1423,7 +1615,12 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "No album_dir specified"}, 400)
 
         conn = release_dates_init_db(db_path)
+        if Path(cfg["music_dir"]).resolve() not in Path(album_dir).resolve().parents:
+            conn.close()
+            return self.send_json({"error": "Album outside the music library"}, 400)
+        library.invalidate(cfg)
         res = rd_restore_album_backups(album_dir, conn)
+        conn.close()
         if res.get("ok"):
             artist_name = Path(album_dir).parent.name
             pcfg = cfg.get("plex", {})
@@ -1461,6 +1658,7 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                 if "error" in res:
                     complete_task(task_id, error=res["error"], summary=f"Orphan scan failed: {res['error']}")
                 else:
+                    library.state("orphans", cfg, res)
                     summary = f"Found {len(res['orphans'])} orphaned sidecar file(s)"
                     update_task(task_id, log_line=summary)
                     complete_task(task_id, data=res, summary=summary)
@@ -1510,13 +1708,25 @@ class AppRequestHandler(BaseHTTPRequestHandler):
         files = body.get("paths", [])
         if not files:
             return self.send_json({"ok": False, "error": "No files selected"}, 400)
-        res = delete_files(files)
+        cfg = load_config()
+        with library.WRITE_LOCK:
+            fresh = scan_orphaned_sidecars(cfg["music_dir"])
+            valid = {item["path"] for item in fresh["orphans"]}
+            if body.get("confirmed") is not True or not set(files) <= valid:
+                return self.send_json({"error": "Confirm only current orphan candidates"}, 409)
+            res = delete_files(files, cfg)
+            deleted = set(res["deleted"])
+            fresh["orphans"] = [x for x in fresh["orphans"] if x["path"] not in deleted]
+            library.state("orphans", cfg, fresh)
         return self.send_json({"ok": True, "deleted": res["deleted"], "errors": res["errors"]})
 
     def handle_sidecars_delete_dirs(self, body):
         dirs = body.get("dirs", [])
         if not dirs:
             return self.send_json({"ok": False, "error": "No directories selected"}, 400)
+        root = Path(load_config()["music_dir"]).resolve()
+        if body.get("confirmed") is not True or any(root not in Path(p).resolve().parents or Path(p).is_symlink() for p in dirs):
+            return self.send_json({"error": "Confirm only folders inside the music library"}, 400)
         res = delete_empty_directories(dirs)
         return self.send_json({"ok": True, "deleted": res["deleted"], "errors": res["errors"]})
 
@@ -1535,6 +1745,9 @@ class AppRequestHandler(BaseHTTPRequestHandler):
         music_root = Path(load_config().get("music_dir", "")).expanduser().resolve()
         if not music_root.is_dir():
             return self.send_json({"ok": False, "error": "Music directory not found: " + str(music_root)}, 400)
+        indexed = library.state("files", load_config())
+        if indexed and not library.state("scan", load_config()).get("dirty") and not self.path.endswith("refresh=1"):
+            return self.send_json({"ok": True, **indexed})
         supported = {".flac", ".mp3", ".m4a"}
         try:
             files = sorted(
@@ -1543,6 +1756,7 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             )
         except OSError as error:
             return self.send_json({"ok": False, "error": f"Could not read music directory: {error}"}, 500)
+        library.state("files", load_config(), {"files": files})
         return self.send_json({"ok": True, "files": files})
 
     def handle_audioid_identify(self, body):
@@ -1570,6 +1784,7 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             get_abs_path("audio_identification/backups"),
             clear_other_tags=bool(body.get("clear_other_tags", False)),
         )
+        library.invalidate(load_config())
         return self.send_json(result, 200 if result.get("ok") else 400)
 
     def handle_audioid_restore_tags(self, body):
@@ -1586,6 +1801,7 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "Backup path is invalid"}, 400)
         if not restore_file_tags(path, backup_path):
             return self.send_json({"ok": False, "error": "Could not restore the saved tags"}, 400)
+        library.invalidate(load_config())
         return self.send_json({"ok": True})
 
     def handle_plex_refresh_full(self):
@@ -1638,8 +1854,6 @@ class AppRequestHandler(BaseHTTPRequestHandler):
                 complete_task(task_id, cancelled=True)
             except Exception as e:
                 complete_task(task_id, error=str(e), summary=f"Error: {e}")
-            except Exception as e:
-                complete_task(task_id, error=str(e))
 
         threading.Thread(target=worker, daemon=True).start()
         return self.send_json({"ok": True, "task_id": task_id})
@@ -1655,6 +1869,8 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             file_path.relative_to(music_dir)
         except ValueError:
             return self.send_json({"error": "Audio file is outside the configured music folder"}, 403)
+        if file_path.suffix.lower() not in {".flac", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav"}:
+            return self.send_json({"error": "Unsupported audio format"}, 400)
         if not file_path.is_file():
             return self.send_json({"error": "File not found"}, 404)
 
@@ -1732,16 +1948,50 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             self.wfile.write(str(e).encode())
 
 
+class ScheduledHandler(AppRequestHandler):
+    """Dispatch trusted scheduler jobs without an HTTP listener or credentials."""
+    def __init__(self):
+        pass
+
+    def send_json(self, data, status=200):
+        return data
+
+    def report(self, tool):
+        cfg = load_config()
+        plex = cfg["plex"]
+        actions = {
+            "ratings": lambda: playlist_rating_cleanup.preview(plex, cfg["playlist_rating_cleanup"]),
+            "bitrate": lambda: playlist_organizer.bitrate_audit(plex, None),
+            "plexdups": lambda: duplicate_refresh.scan(plex),
+            "plexfull": lambda: plex_refresh_full(plex["url"], plex["token"], plex["section_id"]),
+        }
+        action = actions[tool]
+        task_id = str(uuid.uuid4())
+        register_task(task_id, SCHEDULES[tool], tool)
+
+        def run():
+            try:
+                data = action()
+                complete_task(task_id, data=data, error=data.get("error"))
+            except Exception as exc:
+                complete_task(task_id, error=str(exc))
+
+        threading.Thread(target=run, daemon=True).start()
+        return {"task_id": task_id}
+
+
 def run_server():
     cfg = load_config()
     host = os.environ.get("PLEXAMP_HOST", cfg["server"].get("host", "127.0.0.1"))
     port = int(os.environ.get("PLEXAMP_PORT", cfg["server"].get("port", 8484)))
 
+    if not access.account():
+        print("Plexamp Toolbox first setup code:", access.SETUP_CODE, flush=True)
     server_address = (host, port)
     httpd = ThreadingHTTPServer(server_address, AppRequestHandler)
     threading.Thread(target=schedule_runner, daemon=True, name="job-scheduler").start()
     print(f"\n=======================================================")
-    print(f"  Plexamp Music Manager - Running")
+    print(f"  Plexamp Toolbox v{version.VERSION} - Running")
     print(f"  URL: http://{host}:{port}")
     print(f"=======================================================\n")
     try:

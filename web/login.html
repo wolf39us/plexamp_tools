@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Plexamp Toolbox</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/toolbox.css">
+<link rel="icon" href="/assets/icon.svg">
+</head>
+<body class="login">
+<form method="post" class="sheet" id="account">
+<img width="48" height="48" src="/assets/icon.svg" alt="">
+<span class="eyebrow">Plexamp Toolbox</span>
+<h1 id="heading">Sign in</h1>
+<p id="intro">Use your local administrator account.</p>
+<label>Username<input autocomplete="username" name="name" required maxlength="64" autofocus></label>
+<label>Password<input type="password" autocomplete="current-password" name="password" required maxlength="512"></label>
+<label hidden>Confirm password<input type="password" autocomplete="new-password" name="repeat"></label>
+<label hidden>Setup code from the server log<input autocomplete="off" name="code"></label>
+<p role="alert" id="error"></p>
+<button type="submit" class="btn btn-primary" disabled>Sign in</button>
+</form>
+<script src="/login.js"></script>
+</body></html>

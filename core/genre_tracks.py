@@ -57,7 +57,7 @@ def _db(path):
     return conn
 
 
-def scan_tracks(db_path, config, progress=None):
+def scan_tracks(db_path, config, progress=None, track_pages=None):
     _root(config)
     sections = gc._container(config["plex"], "/library/sections").get("Directory", [])
     sections = [s for s in sections if s.get("type") == "artist"]
@@ -68,8 +68,10 @@ def scan_tracks(db_path, config, progress=None):
         section_id = str(section.get("key", ""))
         if not re.fullmatch(r"[0-9]+", section_id):
             raise ValueError("Plex returned an invalid library ID")
-        for items, start, total in gc._pages(config["plex"], f"/library/sections/{section_id}/all",
-                                            {"type": 10}, "Metadata"):
+        pages = (track_pages or {}).get(section_id)
+        if pages is None:
+            pages = gc._pages(config["plex"], f"/library/sections/{section_id}/all", {"type": 10}, "Metadata")
+        for items, start, total in pages:
             for track in items:
                 for media in track.get("Media", []):
                     for part in media.get("Part", []):

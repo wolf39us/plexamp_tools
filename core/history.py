@@ -244,7 +244,7 @@ def clear_history(tool=None):
 def list_schedules():
     conn = get_db()
     rows = conn.execute(
-        "SELECT id, tool, interval_minutes, options_json, debug, enabled, created_at, next_run, last_run, last_task_id, last_error FROM job_schedules ORDER BY created_at"
+        "SELECT id, tool, interval_minutes, options_json, debug, enabled, created_at, next_run, last_run, last_task_id, last_error, (SELECT status FROM job_history WHERE id=last_task_id) FROM job_schedules ORDER BY created_at"
     ).fetchall()
     conn.close()
     schedules = []
@@ -257,18 +257,44 @@ def list_schedules():
             "id": row[0], "tool": row[1], "interval_minutes": row[2],
             "options": options, "debug": bool(row[4]), "enabled": bool(row[5]),
             "created_at": row[6], "next_run": row[7], "last_run": row[8],
-            "last_task_id": row[9], "last_error": row[10],
+            "last_task_id": row[9], "last_error": row[10], "last_status": row[11],
         })
     return schedules
 
 
-def create_schedule(tool, interval_minutes, options=None, debug=False):
-    schedule_id = str(uuid.uuid4())
+def next_time(now, minutes, options):
+    from datetime import timezone
+    from croniter import croniter
+    expression = options.get("cron", "")
+    if not expression:
+        return now + minutes * 60
+    if len(expression) > 128 or len(expression.split()) != 5:
+        raise ValueError("Use five cron fields in UTC")
+    try:
+        return croniter(expression, datetime.fromtimestamp(now, timezone.utc),
+                        max_years_between_matches=8).get_next(float)
+    except (ValueError, KeyError, OverflowError) as exc:
+        raise ValueError("Invalid cron expression or no matching date") from exc
+
+
+def create_schedule(tool, interval_minutes, options=None, debug=False, existing=None):
+    schedule_id = existing or str(uuid.uuid4())
     now = time.time()
+    due = next_time(now, interval_minutes, options or {})
+    if existing:
+        conn = get_db()
+        with conn:
+            updated = conn.execute("""UPDATE job_schedules SET tool=?, interval_minutes=?, options_json=?,
+                debug=?, next_run=?, last_error=NULL WHERE id=?""",
+                (tool, interval_minutes, json.dumps(options), int(debug), due, existing))
+        conn.close()
+        if not updated.rowcount:
+            raise ValueError("Schedule not found")
+        return existing
     conn = get_db()
     conn.execute(
         "INSERT INTO job_schedules (id, tool, interval_minutes, options_json, debug, enabled, created_at, next_run) VALUES (?, ?, ?, ?, ?, 1, ?, ?)",
-        (schedule_id, tool, interval_minutes, json.dumps(options or {}), int(bool(debug)), now, now + interval_minutes * 60),
+        (schedule_id, tool, interval_minutes, json.dumps(options or {}), int(bool(debug)), now, due),
     )
     conn.commit()
     conn.close()
@@ -277,12 +303,12 @@ def create_schedule(tool, interval_minutes, options=None, debug=False):
 
 def set_schedule_enabled(schedule_id, enabled):
     conn = get_db()
-    row = conn.execute("SELECT interval_minutes FROM job_schedules WHERE id = ?", (schedule_id,)).fetchone()
+    row = conn.execute("SELECT interval_minutes,options_json FROM job_schedules WHERE id = ?", (schedule_id,)).fetchone()
     if not row:
         conn.close()
         return False
     now = time.time()
-    next_run = now + row[0] * 60 if enabled else now + row[0] * 60
+    next_run = next_time(now, row[0], json.loads(row[1] or "{}"))
     conn.execute(
         "UPDATE job_schedules SET enabled = ?, next_run = ? WHERE id = ?",
         (int(bool(enabled)), next_run, schedule_id),
@@ -314,12 +340,20 @@ def get_due_schedules(now=None):
     return [schedule for schedule in list_schedules() if schedule["id"] in due_ids]
 
 
-def update_schedule_attempt(schedule_id, task_id=None, error=None, now=None, retry_seconds=None):
+def update_schedule_attempt(schedule_id, task_id=None, error=None, now=None, retry_seconds=None, manual=False):
     now = now or time.time()
     conn = get_db()
-    row = conn.execute("SELECT interval_minutes FROM job_schedules WHERE id = ?", (schedule_id,)).fetchone()
-    if row:
-        next_run = now + (retry_seconds if retry_seconds is not None else row[0] * 60)
+    row = conn.execute("SELECT interval_minutes,options_json FROM job_schedules WHERE id = ?", (schedule_id,)).fetchone()
+    if row and manual:
+        conn.execute("UPDATE job_schedules SET last_run=?, last_task_id=?, last_error=NULL WHERE id=?",
+                     (now, task_id, schedule_id))
+        conn.commit()
+    elif row and retry_seconds:
+        conn.execute("UPDATE job_schedules SET last_error=?, next_run=? WHERE id=?",
+                     (error, now + retry_seconds, schedule_id))
+        conn.commit()
+    elif row:
+        next_run = next_time(now, row[0], json.loads(row[1] or "{}"))
         conn.execute(
             "UPDATE job_schedules SET last_run = ?, last_task_id = ?, last_error = ?, next_run = ? WHERE id = ?",
             (now, task_id, error, next_run, schedule_id),

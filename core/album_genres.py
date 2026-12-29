@@ -1,7 +1,7 @@
 """Album-level ordered genre tagging for supported audio files."""
 
 import os
-import shutil
+from core import library
 import sqlite3
 import json
 from datetime import datetime
@@ -125,14 +125,14 @@ def get_cached_albums(db_path):
     return {"albums": albums, "has_cache": bool(last_scan), "last_scan": last_scan[0] if last_scan else None}
 
 
-def scan_albums(music_dir, db_path=None, progress_cb=None, full_rescan=False):
+def scan_albums(music_dir, db_path=None, progress_cb=None, full_rescan=False, entries=None, indexed=None):
     """Refresh album metadata, optionally clearing cached tags and rereading every album."""
     root = Path(music_dir).resolve()
     if not root.is_dir():
         return {"albums": [], "error": f"Music directory not found: {root}"}
 
     album_folders = []
-    for current, dirs, files in os.walk(root):
+    for current, dirs, files in entries if entries is not None else os.walk(root):
         dirs.sort(key=str.casefold)
         if any(Path(name).suffix.lower() in SUPPORTED_EXTS for name in files):
             album_folders.append(Path(current))
@@ -168,6 +168,9 @@ def scan_albums(music_dir, db_path=None, progress_cb=None, full_rescan=False):
             scan_status = "Reading changed album"
             tags = []
             for path in files:
+                if indexed is not None and str(path) in indexed:
+                    tags.append(indexed[str(path)])
+                    continue
                 genres = []
                 if MutagenFile is not None:
                     try:
@@ -226,39 +229,11 @@ def apply_album_genres(music_dir, album_dir, genres, backup_dir, db_path=None, g
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     backup_root = Path(backup_dir) / stamp
-    backups = []
-    changed = []
     try:
-        for path in files:
-            audio = MutagenFile(str(path), easy=True)
-            if audio is None:
-                raise RuntimeError(f"Unsupported or unreadable audio file: {path.name}")
-            if audio.tags is None:
-                audio.add_tags()
-            backup = backup_root / path.relative_to(root)
-            backup.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, backup)
-            backups.append((path, backup))
-            audio["genre"] = list(clean_genres)
-            audio.save()
-            changed.append(path)
-
-            check = MutagenFile(str(path), easy=True)
-            written = check.get("genre", []) if check and check.tags else []
-            written = list(written) if isinstance(written, (list, tuple)) else [written]
-            if written != clean_genres:
-                raise RuntimeError(f"Genre verification failed for {path.name}")
+        with library.WRITE_LOCK:
+            library.write_album(root, files, clean_genres, backup_root)
     except Exception as exc:
-        rollback_errors = []
-        for path, backup in reversed(backups):
-            try:
-                shutil.copy2(backup, path)
-            except Exception as rollback_exc:
-                rollback_errors.append(f"{path.name}: {rollback_exc}")
-        message = str(exc)
-        if rollback_errors:
-            message += "; rollback errors: " + "; ".join(rollback_errors)
-        return {"ok": False, "error": message, "backups": str(backup_root)}
+        return {"ok": False, "error": str(exc), "backups": str(backup_root)}
 
     if db_path:
         _init_db(db_path)
@@ -274,7 +249,7 @@ def apply_album_genres(music_dir, album_dir, genres, backup_dir, db_path=None, g
             conn.execute("INSERT OR REPLACE INTO album_scan_cache (path, signature, payload) VALUES (?, ?, ?)",
                          (str(album), signature, json.dumps(payload)))
         remember_genre_values(db_path, genre_values)
-    return {"ok": True, "updated_files": len(changed), "genres": clean_genres, "backups": str(backup_root)}
+    return {"ok": True, "updated_files": len(files), "genres": clean_genres, "backups": str(backup_root)}
 
 
 def apply_artist_genres(music_dir, album_dir, genres, backup_dir, db_path=None, genre_values=None):
@@ -300,36 +275,11 @@ def apply_artist_genres(music_dir, album_dir, genres, backup_dir, db_path=None, 
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     backup_root = Path(backup_dir) / stamp
-    backups = []
     try:
-        for path in files:
-            audio = MutagenFile(str(path), easy=True)
-            if audio is None:
-                raise RuntimeError(f"Unsupported or unreadable audio file: {path.name}")
-            if audio.tags is None:
-                audio.add_tags()
-            backup = backup_root / path.relative_to(root)
-            backup.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, backup)
-            backups.append((path, backup))
-            audio["genre"] = list(clean_genres)
-            audio.save()
-            check = MutagenFile(str(path), easy=True)
-            written = check.get("genre", []) if check and check.tags else []
-            written = list(written) if isinstance(written, (list, tuple)) else [written]
-            if written != clean_genres:
-                raise RuntimeError(f"Genre verification failed for {path.name}")
+        with library.WRITE_LOCK:
+            library.write_album(root, files, clean_genres, backup_root)
     except Exception as exc:
-        rollback_errors = []
-        for path, backup in reversed(backups):
-            try:
-                shutil.copy2(backup, path)
-            except Exception as rollback_exc:
-                rollback_errors.append(f"{path.name}: {rollback_exc}")
-        message = str(exc)
-        if rollback_errors:
-            message += "; rollback errors: " + "; ".join(rollback_errors)
-        return {"ok": False, "error": message, "backups": str(backup_root)}
+        return {"ok": False, "error": str(exc), "backups": str(backup_root)}
 
     album_files = {}
     for path in files:

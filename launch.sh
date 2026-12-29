@@ -48,22 +48,22 @@ find_managed_pids() {
 stop_server() {
     local pid
     if ! pid="$(read_managed_pid)"; then
-        if curl -s -o /dev/null -m 1 "$URL/api/status" 2>/dev/null; then
+        if curl -s -o /dev/null -m 1 "$URL/api/auth" 2>/dev/null; then
             local -a candidates
             mapfile -t candidates < <(find_managed_pids)
             if [[ "${#candidates[@]}" -ne 1 ]]; then
-                echo "Plexamp Music Toolkit responds at $URL, but this launcher found ${#candidates[@]} matching app processes. Refusing to stop an ambiguous process."
+                echo "Plexamp Toolbox responds at $URL, but this launcher found ${#candidates[@]} matching app processes. Refusing to stop an ambiguous process."
                 return 1
             fi
             pid="${candidates[0]}"
         fi
         if [[ -z "$pid" ]]; then
-            echo "Plexamp Music Toolkit is not running."
+            echo "Plexamp Toolbox is not running."
             return 0
         fi
     fi
 
-    echo "Stopping Plexamp Music Toolkit (PID $pid)..."
+    echo "Stopping Plexamp Toolbox (PID $pid)..."
     kill -TERM "$pid" 2>/dev/null || true
     for _ in {1..40}; do
         if ! kill -0 "$pid" 2>/dev/null; then
@@ -80,16 +80,16 @@ stop_server() {
 
 start_server() {
     if read_managed_pid >/dev/null; then
-        echo "Plexamp Music Toolkit is already running at $URL (PID $(<"$PID_FILE"))."
+        echo "Plexamp Toolbox is already running at $URL (PID $(<"$PID_FILE"))."
         return 0
     fi
-    if curl -s -o /dev/null -m 1 "$URL/api/status" 2>/dev/null; then
-        echo "Plexamp Music Toolkit is already responding at $URL (not started by this launcher)."
+    if curl -s -o /dev/null -m 1 "$URL/api/auth" 2>/dev/null; then
+        echo "Plexamp Toolbox is already responding at $URL (not started by this launcher)."
         return 0
     fi
 
     echo "=========================================================="
-    echo "          Starting Plexamp Music Toolkit                  "
+    echo "          Starting Plexamp Toolbox                  "
     echo "=========================================================="
     echo "URL: $URL"
     echo "Press Ctrl+C to stop the server."
@@ -102,7 +102,7 @@ start_server() {
     cleanup() {
         trap - SIGINT SIGTERM EXIT
         if is_managed_process "$SERVER_PID"; then
-            echo -e "\nStopping Plexamp Music Toolkit (PID $SERVER_PID)..."
+            echo -e "\nStopping Plexamp Toolbox (PID $SERVER_PID)..."
             kill -TERM "$SERVER_PID" 2>/dev/null || true
             wait "$SERVER_PID" 2>/dev/null || true
         fi
@@ -112,7 +112,7 @@ start_server() {
 
     ready=false
     for _ in {1..20}; do
-        if curl -s -o /dev/null -m 1 "$URL/api/status" 2>/dev/null; then
+        if curl -s -o /dev/null -m 1 "$URL/api/auth" 2>/dev/null; then
             ready=true
             break
         fi
@@ -134,15 +134,15 @@ start_server() {
 
 start_daemon() {
     if read_managed_pid >/dev/null; then
-        echo "Plexamp Music Toolkit is already running at $URL (PID $(<"$PID_FILE"))."
+        echo "Plexamp Toolbox is already running at $URL (PID $(<"$PID_FILE"))."
         return 0
     fi
-    if curl -s -o /dev/null -m 1 "$URL/api/status" 2>/dev/null; then
-        echo "Plexamp Music Toolkit is already responding at $URL (not started by this launcher)."
+    if curl -s -o /dev/null -m 1 "$URL/api/auth" 2>/dev/null; then
+        echo "Plexamp Toolbox is already responding at $URL (not started by this launcher)."
         return 0
     fi
 
-    echo "Starting Plexamp Music Toolkit in the background..."
+    echo "Starting Plexamp Toolbox in the background..."
     echo "URL: $URL"
     echo "Log: $LOG_FILE"
     nohup "$PYTHON" "$SCRIPT_DIR/app.py" >>"$LOG_FILE" 2>&1 </dev/null &
@@ -150,14 +150,14 @@ start_daemon() {
     echo "$pid" > "$PID_FILE"
 
     for _ in {1..20}; do
-        if curl -s -o /dev/null -m 1 "$URL/api/status" 2>/dev/null; then
+        if curl -s -o /dev/null -m 1 "$URL/api/auth" 2>/dev/null; then
             echo "Server ready! Opening browser..."
             if command -v xdg-open >/dev/null 2>&1; then
                 xdg-open "$URL" >/dev/null 2>&1 &
             elif command -v firefox >/dev/null 2>&1; then
                 firefox "$URL" >/dev/null 2>&1 &
             fi
-            echo "Plexamp Music Toolkit is running in the background (PID $pid)."
+            echo "Plexamp Toolbox is running in the background (PID $pid)."
             return 0
         fi
         if ! is_managed_process "$pid"; then
@@ -182,11 +182,11 @@ case "${1:-start}" in
         ;;
     status)
         if pid="$(read_managed_pid)"; then
-            echo "Plexamp Music Toolkit is running at $URL (PID $pid)."
-        elif curl -s -o /dev/null -m 1 "$URL/api/status" 2>/dev/null; then
-            echo "Plexamp Music Toolkit responds at $URL, but is not tracked by this launcher."
+            echo "Plexamp Toolbox is running at $URL (PID $pid)."
+        elif curl -s -o /dev/null -m 1 "$URL/api/auth" 2>/dev/null; then
+            echo "Plexamp Toolbox responds at $URL, but is not tracked by this launcher."
         else
-            echo "Plexamp Music Toolkit is not running."
+            echo "Plexamp Toolbox is not running."
             exit 1
         fi
         ;;
