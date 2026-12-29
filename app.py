@@ -65,6 +65,7 @@ from core.plex import (
     refresh_artist as plex_refresh_artist,
 )
 from core.shazam import apply_identified_tags, compare_tags, identify_with_shazam
+from core.release_dates import extract_audio_tags, restore_file_tags
 from core import playlist_moods
 from core import playlist_rating_cleanup
 from core import playlist_organizer
@@ -1518,6 +1519,74 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "No directories selected"}, 400)
         res = delete_empty_directories(dirs)
         return self.send_json({"ok": True, "deleted": res["deleted"], "errors": res["errors"]})
+
+    def _audioid_resolve_path(self, raw_path):
+        music_root = Path(load_config().get("music_dir", "")).expanduser().resolve()
+        if not music_root.is_dir():
+            return None, music_root, "Music directory not found: " + str(music_root)
+        try:
+            path = Path(raw_path).expanduser().resolve()
+            path.relative_to(music_root)
+        except (TypeError, ValueError, OSError):
+            return None, music_root, "Audio file is outside the configured music folder"
+        return path, music_root, None
+
+    def handle_audioid_files(self):
+        music_root = Path(load_config().get("music_dir", "")).expanduser().resolve()
+        if not music_root.is_dir():
+            return self.send_json({"ok": False, "error": "Music directory not found: " + str(music_root)}, 400)
+        supported = {".flac", ".mp3", ".m4a"}
+        try:
+            files = sorted(
+                str(path) for path in music_root.rglob("*")
+                if path.is_file() and path.suffix.lower() in supported
+            )
+        except OSError as error:
+            return self.send_json({"ok": False, "error": f"Could not read music directory: {error}"}, 500)
+        return self.send_json({"ok": True, "files": files})
+
+    def handle_audioid_identify(self, body):
+        path, _, error = self._audioid_resolve_path(body.get("path"))
+        if error:
+            return self.send_json({"ok": False, "error": error}, 400)
+        if not path.is_file():
+            return self.send_json({"ok": False, "error": "Audio file not found"}, 404)
+        result = identify_with_shazam(path)
+        if not result.get("ok"):
+            return self.send_json(result, 400)
+        matches = result.get("matches", [])
+        current_tags, _ = extract_audio_tags(path)
+        differences = compare_tags(current_tags, matches[0].get("tags", {})) if matches else []
+        return self.send_json({"ok": True, "matches": matches, "differences": differences})
+
+    def handle_audioid_apply_tags(self, body):
+        path, music_root, error = self._audioid_resolve_path(body.get("path"))
+        if error:
+            return self.send_json({"ok": False, "error": error}, 400)
+        if not path.is_file():
+            return self.send_json({"ok": False, "error": "Audio file not found"}, 404)
+        result = apply_identified_tags(
+            path, body.get("tags", {}), music_root,
+            get_abs_path("audio_identification/backups"),
+            clear_other_tags=bool(body.get("clear_other_tags", False)),
+        )
+        return self.send_json(result, 200 if result.get("ok") else 400)
+
+    def handle_audioid_restore_tags(self, body):
+        path, _, error = self._audioid_resolve_path(body.get("path"))
+        if error:
+            return self.send_json({"ok": False, "error": error}, 400)
+        if not path.is_file():
+            return self.send_json({"ok": False, "error": "Audio file not found"}, 404)
+        backup_root = Path(get_abs_path("audio_identification/backups")).resolve()
+        try:
+            backup_path = Path(body.get("backup_path", "")).resolve()
+            backup_path.relative_to(backup_root)
+        except (TypeError, ValueError, OSError):
+            return self.send_json({"ok": False, "error": "Backup path is invalid"}, 400)
+        if not restore_file_tags(path, backup_path):
+            return self.send_json({"ok": False, "error": "Could not restore the saved tags"}, 400)
+        return self.send_json({"ok": True})
 
     def handle_plex_refresh_full(self):
         cfg = load_config()
