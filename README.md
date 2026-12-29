@@ -88,7 +88,7 @@ docker build -t ghcr.io/wolf39us/plexamp_tools:latest .
 CONFIG_PATH=/path/to/appdata/plexamp-toolbox DATA_PATH=/path/to/data docker compose up -d
 ```
 
-The image includes FFmpeg, FLAC tools, and Chromaprint. Audio identification additionally needs SongRec, which is not included in the image. The rest of the application can run without it.
+The image includes FFmpeg, FLAC tools, Chromaprint, and SongRec for Audio Identification. SongRec sends audio fingerprints to Shazam, so the container needs outbound internet access for recognition. No API key is required.
 
 ### Unraid template
 
@@ -197,7 +197,7 @@ Choose a backup batch and **Restore batch** to restore the previous files and re
 
 ### 🎧 Audio Identification
 
-Lists library audio paths, then fingerprints only the selected file against Shazam using SongRec. Review proposed artist, title, album, date, and ISRC tags before applying. Genre is unchecked by default, and **Remove all other tags** is enabled by default. A backup is created first and can be restored with **Undo**. Install SongRec on Arch/CachyOS with `sudo pacman -S songrec`.
+Lists library audio paths, then fingerprints only the selected file against Shazam using SongRec. Review proposed artist, title, album, date, and ISRC tags before applying. Genre is unchecked by default, and **Remove all other tags** is enabled by default. A backup is created first and can be restored with **Undo**. SongRec is included in the Docker image; install it on Arch/CachyOS with `sudo pacman -S songrec` for local runs.
 
 ### 🧹 Orphans & Clean
 

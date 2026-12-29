@@ -583,7 +583,9 @@ function renderAudioIdentificationFiles() {
       const score = Number.isFinite(Number(match.score)) ? ` <span class="status-badge">${Math.round(Number(match.score) * 100)}%</span>` : '';
       const url = /^https?:\/\//i.test(match.url || '') ? `<a href="${escapeHtml(match.url)}" target="_blank" rel="noopener noreferrer">Open Shazam</a>` : '';
       return `<div class="audioid-candidate"><strong>${escapeHtml(match.artist || 'Unknown artist')} — ${escapeHtml(match.title || 'Untitled')}</strong>${score} ${url}</div>`;
-    }).join('') || (item.matches === null ? '<span class="text-muted">Not checked yet</span>' : `<span class="text-muted">${item.error ? escapeHtml(item.error) : 'No Shazam match found'}</span>`);
+    }).join('') || (item.error
+      ? `<span class="text-muted">${escapeHtml(item.error)}</span>`
+      : item.matches === null ? '<span class="text-muted">Not checked yet</span>' : '<span class="text-muted">No Shazam match found</span>');
     const comparison = item.differences?.length
       ? `<div class="audioid-differences"><strong>Tag differences</strong>${item.differences.map(diff => `<div><b>${escapeHtml(diff.field)}</b>: current “${escapeHtml(diff.current || '∅')}” → Shazam “${escapeHtml(diff.suggested)}”</div>`).join('')}</div>`
       : item.scanStatus === 'match' ? '<div class="audioid-comparison-ok">Compared tags match Shazam’s returned fields.</div>' : '';
