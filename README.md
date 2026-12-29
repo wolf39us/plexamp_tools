@@ -19,14 +19,14 @@ Set the container options as follows:
 | Setting | Value |
 | --- | --- |
 | Web port | Host `8484` → container `8484` (TCP) |
-| App data volume | Persistent host path or named volume → `/data` |
-| Music library | Host directory containing `music` → `/library` (read/write) |
-| `PLEXAMP_DATA_DIR` | `/data` |
-| `PLEXAMP_MUSIC_DIR` | `/library/music` |
+| App configuration volume | Persistent appdata path → `/config` |
+| Main data volume | Host data directory → `/data` (read/write) |
+| `PLEXAMP_DATA_DIR` | `/config` |
+| `PLEXAMP_MUSIC_DIR` | `/data/media/music` |
 | `PLEXAMP_HOST` | `0.0.0.0` |
 | Restart policy | `unless-stopped` |
 
-For example, if your host music is `/mnt/user/media/music`, mount `/mnt/user/media` to `/library`. In Settings, set **Music Directory** and **Host Root** to `/library/music`; set **Plex Root** to the path that Plex Media Server uses for the same files. The music mount is writable because some tools edit tags, rename folders, or delete selected files. Keep a separate backup of your music.
+Use the same container paths on Unraid, TrueNAS, Portainer, and other Docker platforms. For example, on Unraid mount `/mnt/user/appdata/plexamp-toolbox` to `/config` and `/mnt/user` to `/data`. Put the music library at `/mnt/user/media/music`, which the container sees as `/data/media/music`. In Settings, set **Music Directory** and **Host Root** to `/data/media/music`; set **Plex Root** to the path Plex Media Server uses for the same files. The `/data` mount is writable because some tools edit tags, rename folders, or delete selected files. Keep a separate backup of your music.
 
 The app is available at `http://<docker-host>:8484`. Enter a Plex URL reachable from the container; `localhost` inside the container means the container itself. The web app has no built-in sign-in, so keep it on a trusted local network and do not forward port 8484 directly to the internet.
 
@@ -42,36 +42,38 @@ services:
     ports:
       - "8484:8484"
     environment:
-      PLEXAMP_DATA_DIR: /data
-      PLEXAMP_MUSIC_DIR: /library/music
+      PLEXAMP_DATA_DIR: /config
+      PLEXAMP_MUSIC_DIR: /data/media/music
       PLEXAMP_HOST: 0.0.0.0
     volumes:
-      - toolbox-data:/data
-      - /path/to/library-parent:/library:rw
+      - /path/to/appdata/plexamp-toolbox:/config
+      - /path/to/data:/data:rw
     restart: unless-stopped
-
-volumes:
-  toolbox-data:
 EOF
 
 docker compose pull
 docker compose up -d
 ```
 
-Replace `/path/to/library-parent` with the host directory containing your `music` folder. The named `toolbox-data` volume preserves settings, databases, and backups across container updates. Stop with `docker compose down`; `docker compose down -v` also deletes that app data volume. To update later, run `docker compose pull && docker compose up -d`.
+Replace `/path/to/appdata/plexamp-toolbox` and `/path/to/data` with host paths. Store music under the data directory at `media/music` (for example, `/mnt/user/media/music` when `/mnt/user` is mounted to `/data`). The `/config` mount preserves settings, databases, and backups across container updates. To update later, run `docker compose pull && docker compose up -d`.
+
+With the repository's `compose.yaml`, set the host directories using `CONFIG_PATH` and `DATA_PATH`:
+
+```bash
+CONFIG_PATH=/mnt/user/appdata/plexamp-toolbox DATA_PATH=/mnt/user docker compose up -d
+```
 
 ### Direct Docker Engine commands
 
 ```bash
-docker volume create plexamp-toolbox-data
 docker pull ghcr.io/wolf39us/plexamp_tools:latest
 docker run -d --name plexamp-toolbox --restart unless-stopped \
   -p 8484:8484 \
-  -e PLEXAMP_DATA_DIR=/data \
-  -e PLEXAMP_MUSIC_DIR=/library/music \
+  -e PLEXAMP_DATA_DIR=/config \
+  -e PLEXAMP_MUSIC_DIR=/data/media/music \
   -e PLEXAMP_HOST=0.0.0.0 \
-  -v plexamp-toolbox-data:/data \
-  -v /path/to/library-parent:/library:rw \
+  -v /path/to/appdata/plexamp-toolbox:/config \
+  -v /path/to/data:/data:rw \
   ghcr.io/wolf39us/plexamp_tools:latest
 ```
 
@@ -83,7 +85,7 @@ Building locally is only needed if you are developing or want to build a custom 
 git clone https://github.com/wolf39us/plexamp_tools.git
 cd plexamp_tools
 docker build -t ghcr.io/wolf39us/plexamp_tools:latest .
-LIBRARY_DIR=/path/to/library-parent docker compose up -d
+CONFIG_PATH=/path/to/appdata/plexamp-toolbox DATA_PATH=/path/to/data docker compose up -d
 ```
 
 The image includes FFmpeg, FLAC tools, and Chromaprint. Audio identification additionally needs SongRec, which is not included in the image. The rest of the application can run without it.
@@ -245,12 +247,12 @@ All settings are managed via the **Settings** tab in the GUI or directly in `con
 
 ```json
 {
-  "music_dir": "/mnt/data/media/music",
+  "music_dir": "/data/media/music",
   "plex": {
     "url": "http://plex.example.com:32400",
     "token": "YOUR_PLEX_TOKEN",
     "section_id": 5,
-    "host_root": "/mnt/data/media/music/",
+    "host_root": "/data/media/music/",
     "plex_root": "/data/media/music/",
     "recent_minutes": 30
   },

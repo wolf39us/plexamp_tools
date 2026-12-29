@@ -22,3 +22,5 @@ config.json
 **/backups
 **/pending.json
 library
+config
+data

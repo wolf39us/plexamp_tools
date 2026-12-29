@@ -7,12 +7,12 @@ DATA_DIR = Path(os.environ.get("PLEXAMP_DATA_DIR", str(BASE_DIR))).resolve()
 CONFIG_PATH = DATA_DIR / "config.json"
 
 DEFAULT_CONFIG = {
-    "music_dir": "/mnt/data/media/music",
+    "music_dir": "/data/media/music",
     "plex": {
         "url": "",
         "token": "",
         "section_id": 5,
-        "host_root": "/mnt/data/media/music/",
+        "host_root": "/data/media/music/",
         "plex_root": "/data/media/music/",
         "recent_minutes": 30,
     },

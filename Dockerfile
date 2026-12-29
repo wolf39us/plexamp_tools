@@ -6,8 +6,8 @@ LABEL org.opencontainers.image.source="https://github.com/wolf39us/plexamp_tools
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PLEXAMP_DATA_DIR=/data \
-    PLEXAMP_MUSIC_DIR=/library/music \
+    PLEXAMP_DATA_DIR=/config \
+    PLEXAMP_MUSIC_DIR=/data/media/music \
     PLEXAMP_HOST=0.0.0.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -24,6 +24,6 @@ COPY web/ ./web/
 COPY assets/ ./assets/
 COPY duplicates_checker/duplicate_tracks.sh ./duplicates_checker/
 COPY find_orphaned_sidecars.sh plex_library_scanner.sh launch.sh ./
-VOLUME ["/data"]
+VOLUME ["/config"]
 EXPOSE 8484
 CMD ["python", "app.py"]
