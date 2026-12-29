@@ -1,14 +1,13 @@
-FROM rust:1.92-bookworm AS songrec-builder
+FROM rust:1.92-trixie AS songrec-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential gettext libasound2-dev libclang-dev libglib2.0-dev \
     libpipewire-0.3-dev libsoup-3.0-dev pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-RUN cargo install --git https://github.com/marin-m/SongRec.git --tag 0.7.5 \
-    --no-default-features --root /songrec-install
+RUN cargo install songrec --version 0.8.4 --no-default-features --root /songrec-install
 
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-trixie
 
 LABEL org.opencontainers.image.source="https://github.com/wolf39us/plexamp_tools" \
       org.opencontainers.image.title="Plexamp Toolbox" \
@@ -21,8 +20,8 @@ ENV PYTHONUNBUFFERED=1 \
     PLEXAMP_HOST=0.0.0.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash ca-certificates curl ffmpeg flac libasound2 libchromaprint-tools \
-    libglib2.0-0 libpipewire-0.3-0 libsoup-3.0-0 \
+    bash ca-certificates curl ffmpeg flac libasound2t64 libchromaprint-tools \
+    libglib2.0-0t64 libpipewire-0.3-0t64 libsoup-3.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=songrec-builder /songrec-install/bin/songrec /usr/local/bin/songrec
