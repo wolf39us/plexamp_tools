@@ -382,6 +382,11 @@ class AppRequestHandler(BaseHTTPRequestHandler):
         elif path == "/api/plex-duplicate-refresh/status":
             return self.send_json({"pending": DUPLICATE_REFRESH_JOURNAL.exists(),
                                    "busy": DUPLICATE_REFRESH_LOCK.locked()})
+        elif path == "/api/plex-duplicate-refresh/ignored":
+            try:
+                return self.send_json({"folders": duplicate_refresh.ignored_folders(load_config()["plex"])})
+            except Exception as error:
+                return self.send_json({"error": str(error)}, 400)
         elif path == "/api/plex-duplicate-refresh/scan":
             try:
                 return self.send_json(duplicate_refresh.scan(load_config()["plex"]))
@@ -756,6 +761,17 @@ class AppRequestHandler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True, "task_id": task_id, "matched": plan["total_matches"]})
         elif path == "/api/playlist-moods/apply":
             return self.handle_playlist_moods_apply(body)
+        elif path in ("/api/plex-duplicate-refresh/ignore", "/api/plex-duplicate-refresh/restore"):
+            if not DUPLICATE_REFRESH_LOCK.acquire(blocking=False):
+                return self.send_json({"error": "A duplicate refresh is running"}, 409)
+            try:
+                folders = duplicate_refresh.ignored_folders(
+                    load_config()["plex"], body.get("folders", []), ignore=path.endswith("/ignore"))
+                return self.send_json({"folders": folders})
+            except Exception as error:
+                return self.send_json({"error": str(error)}, 400)
+            finally:
+                DUPLICATE_REFRESH_LOCK.release()
         elif path == "/api/plex-duplicate-refresh/run":
             return self.handle_duplicate_refresh_run(body)
         elif path == "/api/plex-duplicate-refresh/recover":

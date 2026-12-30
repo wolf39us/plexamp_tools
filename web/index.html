@@ -846,12 +846,18 @@
             <div class="toolbar">
               <button class="btn btn-secondary" id="plexdups-scan">Scan for duplicates</button>
               <button class="btn btn-secondary" id="plexdups-all" disabled>Select all</button>
+              <button class="btn btn-secondary" id="plexdups-ignore" disabled>Ignore selected</button>
               <button class="btn btn-primary" id="plexdups-run" disabled>Process selected</button>
               <button class="btn btn-secondary" id="plexdups-recover" hidden>Recover pending folder</button>
             </div>
             <p id="plexdups-paths" class="text-muted"></p>
             <p id="plexdups-feedback" class="text-muted" aria-live="polite"></p>
             <div id="plexdups-list" style="max-height: 30rem; overflow: auto;"></div>
+            <details>
+              <summary style="cursor:pointer">Ignored albums (<span id="plexdups-count">0</span>)</summary>
+              <p class="text-muted">Ignored folders stay hidden across scans and restarts. Restore to include them in future scans.</p>
+              <div id="plexdups-ignored"></div>
+            </details>
             <pre id="plexdups-results" style="white-space: pre-wrap;"></pre>
           </div>
         </div>

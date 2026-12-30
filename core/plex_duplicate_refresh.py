@@ -2,15 +2,62 @@
 import json
 import os
 import re
+import sqlite3
 import time
 import urllib.parse
 import urllib.request
 from collections import Counter
+from contextlib import closing
+from core.config import get_abs_path
 from pathlib import Path
 
 
 def normalize(value):
     return " ".join((value or "").casefold().split())
+
+
+def album_key(artist, title):
+    artist = normalize(artist)
+    if artist.endswith(", the"):
+        artist = "the " + artist[:-5].strip()
+    return artist, normalize(title).replace("’", "'").replace(".", "")
+
+
+def folder_key(counts, artist, title):
+    key = album_key(artist, title)
+    # Prefer the exact artist. Some folders include an extra leading article.
+    if key not in counts and key[0].startswith("the "):
+        return key[0][4:], key[1]
+    return key
+
+
+def ignored_folders(config, folders=None, ignore=True):
+    """Remember exact, case-sensitive folders independently per library and root."""
+    root, archive = paths(config)
+    scope = (str(root), str(config.get("section_id", "")))
+    db = get_abs_path("plex_duplicate_refresh/ignored.sqlite3")
+    if folders is None and not db.exists():
+        return []
+    if folders is not None:
+        if not isinstance(folders, list) or not folders:
+            raise ValueError("Select at least one album folder")
+        for folder in folders:
+            if not isinstance(folder, str) or str(Path(folder)) != folder:
+                raise ValueError("Invalid album folder")
+            if ignore:
+                source, _ = checked_paths(root, archive, folder)
+                if not source.is_dir():
+                    raise ValueError("Album folder missing. Scan again.")
+    db.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(db)) as connection, connection:
+        connection.execute("""CREATE TABLE IF NOT EXISTS ignored (
+            root TEXT, section TEXT, folder TEXT, PRIMARY KEY(root, section, folder))""")
+        if folders:
+            sql = ("INSERT OR IGNORE INTO ignored VALUES (?, ?, ?)" if ignore else
+                   "DELETE FROM ignored WHERE root=? AND section=? AND folder=?")
+            connection.executemany(sql, [(*scope, folder) for folder in folders])
+        return [row[0] for row in connection.execute(
+            "SELECT folder FROM ignored WHERE root=? AND section=? ORDER BY folder COLLATE NOCASE", scope)]
 
 
 def album_title(folder):
@@ -53,7 +100,7 @@ def album_counts(config):
             raise ValueError("Plex returned an incomplete album response")
         for album in albums:
             if album.get("type") == "album":
-                counts[(normalize(album.get("parentTitle")), normalize(album.get("title")))] += 1
+                counts[album_key(album.get("parentTitle"), album.get("title"))] += 1
         start += len(albums)
         total = container.get("totalSize")
         if not albums or (total is not None and start >= int(total)):
@@ -66,6 +113,8 @@ def album_counts(config):
 def scan(config):
     root, archive = paths(config)
     counts = album_counts(config)
+    ignored = set(ignored_folders(config))
+    local_counts = Counter()
     candidates = []
     for artist in sorted(root.iterdir(), key=lambda p: p.name.casefold()):
         if artist.is_symlink() or not artist.is_dir():
@@ -74,12 +123,18 @@ def scan(config):
             if album.is_symlink() or not album.is_dir():
                 continue
             title = album_title(album.name)
-            count = counts[(normalize(artist.name), normalize(title))]
+            key = folder_key(counts, artist.name, title)
+            count = counts[key]
             if count > 1:
+                local_counts[key] += 1
                 relative = str(album.relative_to(root))
+                if relative in ignored:
+                    continue
                 dest = archive / relative
                 candidates.append({"relative": relative, "artist": artist.name, "album": title,
                                    "count": count, "archive_exists": os.path.lexists(dest)})
+    for row in candidates:
+        row["matching_folders"] = local_counts[folder_key(counts, row["artist"], row["album"])]
     return {"candidates": candidates, "duplicate_combinations": sum(n > 1 for n in counts.values()),
             "root": str(root), "archive": str(archive)}
 
@@ -162,8 +217,11 @@ def fix_one(config, relative, journal, log=lambda message: None):
     src, dest = checked_paths(root, archive, relative)
     if not src.is_dir() or os.path.lexists(dest):
         raise ValueError("Source missing or archive destination already exists")
-    key = (normalize(src.parent.name), normalize(album_title(src.name)))
-    count = album_counts(config)[key]
+    if str(src.relative_to(root)) in ignored_folders(config):
+        return "skipped", "Folder is on the ignore list"
+    counts = album_counts(config)
+    key = folder_key(counts, src.parent.name, album_title(src.name))
+    count = counts[key]
     if count < 2:
         return "skipped", f"Only {count} Plex entries remain"
     dest.parent.mkdir(parents=True, exist_ok=True)

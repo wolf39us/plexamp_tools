@@ -232,7 +232,9 @@ The workflow is staged. First scan for orphaned `.lrc` lyrics, text files, and a
 
 ### 📀 Plex Album Refresh
 
-Use **Plex Album Refresh** to find local folders matching duplicate artist/album combinations in the configured Plex music section.
+Use **Plex Album Refresh** to find local folders matching duplicate artist/album combinations in the configured Plex music section. The scanner recognizes trailing articles such as `Offspring, The`, straight and curly apostrophes, and periods omitted from folder names.
+
+Select legitimate releases and choose **Ignore selected**. This hides the exact artist/album folders from manual and scheduled scans without moving any files. Expand **Ignored albums** and choose **Restore** to include a folder on the next scan. Entries are scoped to Host Root and Plex section and stored in `/config/plex_duplicate_refresh/ignored.sqlite3` in Docker. Renamed folders are treated as new paths.
 
 1. In **Settings**, verify the Plex URL, token, music section ID, and **Host Root**. Set Host Root to the directory containing the artist folders on the machine running the toolbox. Set **Duplicate album archive path** to a separate directory, or leave it blank for a sibling such as `music.archive`.
 2. Open **Plex Album Refresh** and scan. Review the matching folders, select individual folders or **Select all**, then choose **Process selected**.

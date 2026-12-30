@@ -2909,6 +2909,10 @@ function initPlexDuplicateRefresh() {
     updatePlexDupControls();
   });
   plexDupEl('list').addEventListener('change', updatePlexDupControls);
+  plexDupEl('ignore').addEventListener('click', () => {
+    const folders = [...plexDupEl('list').querySelectorAll('input:checked:not(:disabled)')].map(b => b.value);
+    if (folders.length) changePlexDupIgnore('ignore', folders);
+  });
   plexDupEl('run').addEventListener('click', runPlexDuplicates);
   plexDupEl('recover').addEventListener('click', recoverPlexDuplicate);
 }
@@ -2929,7 +2933,49 @@ function updatePlexDupControls() {
   plexDupEl('all').disabled = plexDupBusy || plexDupBlocked || !available.length;
   plexDupEl('run').disabled = plexDupBusy || plexDupBlocked || !available.some(box => box.checked);
   boxes.forEach(box => { box.disabled = plexDupBusy || plexDupBlocked || box.dataset.unavailable === 'true'; });
+  plexDupEl('ignore').disabled = plexDupEl('run').disabled;
+  plexDupEl('ignored').querySelectorAll('button').forEach(b => { b.disabled = plexDupBusy || plexDupBlocked; });
   plexDupEl('recover').disabled = plexDupBusy;
+}
+
+function renderPlexDupIgnored(folders) {
+  plexDupEl('count').textContent = folders.length;
+  const list = plexDupEl('ignored');
+  list.replaceChildren();
+  for (const folder of folders) {
+    const row = document.createElement('div');
+    row.className = 'button-row';
+    const restore = document.createElement('button');
+    restore.className = 'btn btn-secondary';
+    restore.textContent = 'Restore';
+    restore.addEventListener('click', () => changePlexDupIgnore('restore', [folder]));
+    row.append(restore, document.createTextNode(folder));
+    list.append(row);
+  }
+}
+
+async function changePlexDupIgnore(action, folders) {
+  if (plexDupBusy || plexDupBlocked) return;
+  plexDupBusy = true;
+  updatePlexDupControls();
+  try {
+    const data = await plexDupFetch(action, { folders });
+    renderPlexDupIgnored(data.folders);
+    if (action === 'ignore') {
+      const hidden = new Set(data.folders);
+      for (const box of plexDupEl('list').querySelectorAll('input')) {
+        if (hidden.has(box.value)) box.closest('label').remove();
+      }
+      plexDupEl('feedback').textContent = 'Ignored ' + folders.length + ' folder(s). No files moved.';
+    } else {
+      plexDupEl('feedback').textContent = 'Restored to future scans. Scan again to refresh the list.';
+    }
+  } catch (error) {
+    plexDupEl('feedback').textContent = error.message;
+  } finally {
+    plexDupBusy = false;
+    updatePlexDupControls();
+  }
 }
 
 async function loadPlexDuplicateStatus() {
@@ -2940,6 +2986,7 @@ async function loadPlexDuplicateStatus() {
     plexDupEl('recover').hidden = !status.pending || status.busy;
     if (status.busy) plexDupEl('feedback').textContent = 'A duplicate refresh is running.';
     else if (status.pending) plexDupEl('feedback').textContent = 'A folder has a pending recovery record. Recover it before processing more folders.';
+    if (!plexDupBlocked) renderPlexDupIgnored((await plexDupFetch('ignored')).folders);
     if (status.busy && currentTab === 'plexdups') setTimeout(loadPlexDuplicateStatus, 3000);
   } catch (error) {
     plexDupEl('feedback').textContent = error.message;
@@ -2966,7 +3013,9 @@ async function scanPlexDuplicates() {
       box.dataset.unavailable = String(candidate.archive_exists);
       box.disabled = candidate.archive_exists;
       row.append(box, document.createTextNode(' ' + candidate.relative + ' · ' + candidate.count +
-        ' Plex entries' + (candidate.archive_exists ? ' · archive destination exists' : '')));
+        ' Plex entries' +
+        (candidate.matching_folders > 1 ? ' · Check editions: ' + candidate.matching_folders + ' matching folders' : '') +
+        (candidate.archive_exists ? ' · archive destination exists' : '')));
       plexDupEl('list').appendChild(row);
     }
     plexDupEl('feedback').textContent = data.duplicate_combinations + ' duplicate artist/album combinations in Plex; ' +
